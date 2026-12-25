@@ -1,0 +1,2 @@
+# Available alternative open NVIDIA kernel module versions (nvdriver/nvdriver), sorted oldest to newest.
+0.4.0

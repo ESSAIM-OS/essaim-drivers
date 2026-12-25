@@ -5,7 +5,7 @@
   python3 manifest.py --github                                         fetch release descriptors and
                                                                        publish to the 'manifest' release
 
-Keeps only versions still listed in nvidia.txt and rocm.txt: removing a line hides that version.
+Keeps only versions still listed in nvidia.txt, rocm.txt, and nvdriver.txt: removing a line hides that version.
 """
 import argparse
 import datetime
@@ -20,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 
 def listed(drivers, name):
     path = Path(drivers) / name
+    if not path.exists():
+        return []
     return [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.startswith("#")]
 
@@ -29,14 +31,24 @@ def version_key(v):
 
 
 def build(drivers, descs):
-    wanted = {"nvidia": set(listed(drivers, "nvidia.txt")), "rocm": set(listed(drivers, "rocm.txt"))}
-    out = {"schema": 1, "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "kernels": listed(drivers, "kernels.txt"), "nvidia": [], "rocm": []}
+    wanted = {
+        "nvidia": set(listed(drivers, "nvidia.txt")),
+        "rocm": set(listed(drivers, "rocm.txt")),
+        "nvdriver": set(listed(drivers, "nvdriver.txt")),
+    }
+    out = {
+        "schema": 1,
+        "generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "kernels": listed(drivers, "kernels.txt"),
+        "nvidia": [],
+        "rocm": [],
+        "nvdriver": [],
+    }
     for d in descs:
         vendor, version = d.get("vendor"), d.get("version")
         if vendor in wanted and version in wanted[vendor]:
             out[vendor].append(d)
-    for vendor in ("nvidia", "rocm"):
+    for vendor in ("nvidia", "rocm", "nvdriver"):
         out[vendor].sort(key=lambda d: version_key(d["version"]))
     return out
 
@@ -51,7 +63,7 @@ def from_github(drivers):
     with tempfile.TemporaryDirectory() as tmp:
         for t in tags:
             tag = t["tagName"]
-            if not (tag.startswith("nvidia-") or tag.startswith("rocm-")):
+            if not (tag.startswith("nvidia-") or tag.startswith("rocm-") or tag.startswith("nvdriver-")):
                 continue
             gh("release", "download", tag, "--pattern", f"{tag}.json", "--dir", tmp, "--clobber")
             path = Path(tmp) / f"{tag}.json"
@@ -65,7 +77,8 @@ def from_github(drivers):
                "--notes", "manifest.json: available driver versions read by Essaim Hubs.")
         gh("release", "upload", "manifest", "--clobber", str(target))
     print(f"manifest: {len(manifest['nvidia'])} NVIDIA, {len(manifest['rocm'])} ROCm, "
-          f"{len(manifest['kernels'])} kernels ({os.environ.get('GITHUB_REPOSITORY', '')})")
+          f"{len(manifest['nvdriver'])} nvdriver, {len(manifest['kernels'])} kernels "
+          f"({os.environ.get('GITHUB_REPOSITORY', '')})")
 
 
 def main():

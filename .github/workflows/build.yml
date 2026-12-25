@@ -9,7 +9,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ["*.txt", "*.sh", "*.py", "*.asc", ".github/workflows/build.yml"]
+    paths: ["*.txt", "*.commits", "*.sh", "*.py", "*.asc", ".github/workflows/build.yml"]
 
 permissions:
   contents: write
@@ -24,6 +24,7 @@ jobs:
     outputs:
       nvidia: ${{ steps.plan.outputs.nvidia }}
       rocm: ${{ steps.plan.outputs.rocm }}
+      nvdriver: ${{ steps.plan.outputs.nvdriver }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
@@ -76,8 +77,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: sudo chown -R "$(id -u)" out && python3 publish.py upload rocm "${{ matrix.version }}" out
 
+  nvdriver:
+    needs: plan
+    if: needs.plan.outputs.nvdriver != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        version: ${{ fromJSON(needs.plan.outputs.nvdriver) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build alternative open NVIDIA kernel modules and firmware pack
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD:/drv:ro" -v "$PWD/out:/out" debian:trixie sh /drv/nvdriver-modules.sh "${{ matrix.version }}" /out
+      - name: Test offline install and clean removal
+        run: docker run --rm -v "$PWD:/drv:ro" -v "$PWD/out:/out" debian:trixie sh /drv/nvdriver-test.sh "${{ matrix.version }}" /out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sudo chown -R "$(id -u)" out && python3 publish.py upload nvdriver "${{ matrix.version }}" out
+
   manifest:
-    needs: [plan, nvidia, rocm]
+    needs: [plan, nvidia, rocm, nvdriver]
     if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:

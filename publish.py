@@ -4,9 +4,8 @@
   python3 publish.py describe VENDOR VERSION DIR BASE_URL   writes DIR/VENDOR-VERSION.json
   python3 publish.py upload VENDOR VERSION DIR              publishes release VENDOR-VERSION (GitHub Actions, gh)
 
-DIR holds package/module lists produced by the shell scripts (nvidia-V.packages.tsv, nvidia-V.modules.tsv
-and module .deb files, or rocm-V.packages.tsv). Only kernel modules / compat packages are uploaded here;
-upstream NVIDIA, AMD, and Debian packages remain hosted on official repositories.
+DIR holds package/module lists produced by the shell scripts (nvidia-V.packages.tsv, nvidia-V.modules.tsv,
+nvdriver-V.firmware.tsv, nvdriver-V.modules.tsv, or rocm-V.packages.tsv).
 """
 import datetime
 import hashlib
@@ -25,10 +24,6 @@ def read_tsv(path):
     return rows
 
 
-def package_name(file):
-    return file.split("_", 1)[0]
-
-
 def package_version(packages, name):
     for p in packages:
         if p.get("package") == name:
@@ -40,7 +35,7 @@ COMPAT = "essaim-rocm-compat_1_all.deb"
 
 
 def own_file(folder, file, base_url):
-    """Locally built package uploaded to the release (NVIDIA modules or ROCm compat)."""
+    """Locally built package uploaded to the release (NVIDIA/nvdriver modules, firmware, or ROCm compat)."""
     path = Path(folder) / file
     return {"url": f"{base_url.rstrip('/')}/{file}", "file": file, "size": path.stat().st_size,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -49,8 +44,14 @@ def own_file(folder, file, base_url):
 
 def describe(vendor, version, folder, base_url):
     folder = Path(folder)
-    packages = [{"url": u, "file": f, "size": int(s), "sha256": h, "package": p, "version": v}
-                for u, f, s, h, p, v in read_tsv(folder / f"{vendor}-{version}.packages.tsv")]
+    if vendor == "nvdriver":
+        fw_rows = read_tsv(folder / f"nvdriver-{version}.firmware.tsv")
+        packages = [{"url": f"{base_url.rstrip('/')}/{f}", "file": f, "size": int(s), "sha256": h,
+                     "package": p, "version": v}
+                    for f, s, h, p, v in fw_rows]
+    else:
+        packages = [{"url": u, "file": f, "size": int(s), "sha256": h, "package": p, "version": v}
+                    for u, f, s, h, p, v in read_tsv(folder / f"{vendor}-{version}.packages.tsv")]
     if not packages:
         raise SystemExit("empty package list")
     desc = {
@@ -69,6 +70,16 @@ def describe(vendor, version, folder, base_url):
         if not modules:
             raise SystemExit("no compiled modules")
         desc["modules"] = modules
+    elif vendor == "nvdriver":
+        desc["package_version"] = version
+        modules = {}
+        for kernel, file, size, sha in read_tsv(folder / f"nvdriver-{version}.modules.tsv"):
+            modules[kernel] = {"url": f"{base_url.rstrip('/')}/{file}", "file": file, "size": int(size), "sha256": sha,
+                               "package": "essaim-nvdriver-modules", "version": version}
+        if not modules:
+            raise SystemExit("no compiled nvdriver modules")
+        desc["modules"] = modules
+        desc["remove"] = ["essaim-nvdriver-modules", "essaim-nvdriver-firmware"]
     else:
         desc["package_version"] = package_version(packages, "rocm-core")
         desc["extras"] = [own_file(folder, COMPAT, base_url)]
@@ -93,18 +104,30 @@ def upload(vendor, version, folder):
     files = [str(desc)]
     if vendor == "nvidia":
         files += [str(Path(folder) / f) for _, f, _, _ in read_tsv(Path(folder) / f"nvidia-{version}.modules.tsv")]
-        # Exact GPLv2 kernel module sources alongside binary .debs: matching nvidia-kernel-open-dkms package.
         source = (Path(folder) / f"nvidia-{version}.source").read_text(encoding="utf-8").strip()
+        files.append(str(Path(folder) / source))
+    elif vendor == "nvdriver":
+        files += [str(Path(folder) / f) for f, _, _, _, _ in read_tsv(Path(folder) / f"nvdriver-{version}.firmware.tsv")]
+        files += [str(Path(folder) / f) for _, f, _, _ in read_tsv(Path(folder) / f"nvdriver-{version}.modules.tsv")]
+        source = (Path(folder) / f"nvdriver-{version}.source").read_text(encoding="utf-8").strip()
         files.append(str(Path(folder) / source))
     else:
         files.append(str(Path(folder) / COMPAT))
     if gh("release", "view", tag, check=False).returncode != 0:
-        title = f"NVIDIA {version}" if vendor == "nvidia" else f"ROCm {version}"
+        if vendor == "nvidia":
+            title = f"NVIDIA {version}"
+        elif vendor == "nvdriver":
+            title = f"nvdriver {version}"
+        else:
+            title = f"ROCm {version}"
         notes = "Built by GitHub Actions. Read by Essaim Hubs via manifest.json."
         if vendor == "nvidia":
             notes += ("\n\nNVIDIA 'open' kernel modules (dual MIT/GPL), compiled against Linux kernel headers (GPLv2). "
                       "Corresponding source code: nvidia-kernel-open-dkms package attached to this release, "
                       "together with the build scripts in this repository.")
+        elif vendor == "nvdriver":
+            notes += ("\n\nAlternative open NVIDIA kernel modules (nvdriver, MIT), compiled against Linux kernel headers (GPLv2). "
+                      "Corresponding source archive attached to this release alongside signed GPU firmwares.")
         gh("release", "create", tag, "--title", title, "--latest=false", "--notes", notes)
     gh("release", "upload", tag, "--clobber", *files)
     print(f"{tag}: {len(files)} file(s) published")

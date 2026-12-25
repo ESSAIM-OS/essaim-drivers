@@ -3,6 +3,7 @@
 This repository builds the GPU drivers that Essaim Hubs offer to Linux workers:
 
 - **NVIDIA**: open-source kernel modules (`open`) are precompiled here once per driver version and per Essaim image kernel. A worker can switch driver versions in about a minute without a compiler, kernel headers, or internet access.
+- **nvdriver (optional)**: alternative open-source NVIDIA kernel module (`nvidia_rs.ko`) precompiled per image kernel alongside its signed GPU firmware bundle, selectable optionally from the Hub (keeps official NVIDIA modules as default with automatic 10-minute rollback, adds native `hwmon` VRAM/multi-rail telemetry and pre-Turing Maxwell/Pascal/Volta/CMP support).
 - **AMD**: ROCm OpenCL runtime. The `amdgpu` kernel driver stays the one built into the image kernel; only the user-space OpenCL layer used by miners switches versions.
 
 Only the open-source NVIDIA kernel modules (MIT/GPL dual-licensed) are published here. NVIDIA, ROCm, and Debian libraries remain hosted on their official upstream repositories. `manifest.json` lists their download URLs and SHA-256 checksums, and each Hub downloads them directly.
@@ -57,6 +58,8 @@ These files mirror the `drivers/` folder of the Essaim OS repository via `python
 |---|---|
 | `nvidia-modules.sh VERSION OUT_DIR` | compiles kernel modules for each listed kernel, producing one `.deb` per kernel |
 | `nvidia-test.sh VERSION OUT_DIR` | resolves NVIDIA package list and tests offline installation |
+| `nvdriver-modules.sh VERSION OUT_DIR` | compiles alternative `nvidia_rs.ko` modules per listed kernel and builds the firmware `.deb` |
+| `nvdriver-test.sh VERSION OUT_DIR` | tests offline side-by-side installation and clean removal of `nvdriver` |
 | `rocm-test.sh VERSION OUT_DIR` | resolves ROCm package list (including Debian dependencies) and tests offline install/removal |
 | `publish.py` | generates version JSON descriptor and uploads GitHub Release assets |
 | `manifest.py` | builds and publishes `manifest.json` |
