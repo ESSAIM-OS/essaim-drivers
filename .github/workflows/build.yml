@@ -9,7 +9,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ["*.txt", "*.commits", "*.sh", "*.py", "*.asc", ".github/workflows/build.yml"]
+    paths: ["*.txt", "*.commits", "*.sh", "*.py", "*.asc", "patches/*.patch", ".github/workflows/build.yml"]
 
 permissions:
   contents: write

@@ -54,6 +54,13 @@ git -C "$NVSRC" init -q
 git -C "$NVSRC" remote add origin https://github.com/nvdriver/nvdriver.git
 git -C "$NVSRC" fetch --depth 1 origin "$COMMIT" >/dev/null
 git -C "$NVSRC" checkout -q FETCH_HEAD
+if [ -f "$HERE/patches/nvdriver-$VER.patch" ]; then
+    echo "== applying Essaim OS optimization patch patches/nvdriver-$VER.patch"
+    git -C "$NVSRC" apply --whitespace=nowarn "$HERE/patches/nvdriver-$VER.patch"
+    git -C "$NVSRC" add -A
+    git -C "$NVSRC" -c user.name="ESSAIM-OS" -c user.email="noreply@essaimos.com" \
+        commit -q -m "nvdriver $VER: Essaim OS low-power mining & R620 GSP-RM edition"
+fi
 cd "$NVSRC"
 
 SRC_TAR="essaim-nvdriver-source_${VER}.tar.xz"
