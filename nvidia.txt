@@ -2,6 +2,7 @@
 # The last line is the version preinstalled in the worker image and must remain here for rollback.
 590.48.01
 595.112.07
+595.112.13
 610.57.04
 615.71.10
 620.70.06
