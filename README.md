@@ -32,12 +32,14 @@ Any version whose verification test fails is not published.
 - **First NVIDIA driver switch**: the image's preinstalled DKMS module is purged after neutralizing its removal script (which would fail without `/usr/src`).
 - **Post-install cleanup**: packages from the previous driver version no longer used by the new version are purged.
 
-**`essaim-rocm-compat`**: `rocm-opencl` unnecessarily depends on `libelf-dev` and `libtinfo-dev`, which would pull `libc6-dev` (pinned to each worker's exact `libc6` version). This tiny virtual compatibility package satisfies those dependencies cleanly.
+**`essaim-rocm-compat` (ROCm 7 and older)**: `rocm-opencl` unnecessarily depends on `libelf-dev` and `libtinfo-dev`, which would pull `libc6-dev` (pinned to each worker's exact `libc6` version). This tiny virtual compatibility package satisfies those dependencies cleanly.
+
+**`amd-rocm-core` (ROCm 10 and newer)**: AMD moved ROCm to a new repository with new package names (`amdrocm-*`) and no longer registers its OpenCL library with the system. This tiny package (no AMD file inside) registers it, keeps the `rocm-core` package name read by workers, and stands in for the 850 MB `amdrocm-llvm` compiler, which the OpenCL runtime does not use: every version is tested by compiling an OpenCL program for common AMD chips. ROCm 10 needs an Essaim Hub that accepts AMD's new repository; older Hubs simply do not list it.
 
 ## Adding a Driver Version or Kernel
 
 - **NVIDIA version**: add a line to `nvidia.txt`. Available versions come from the [NVIDIA CUDA Debian 13 repository](https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/).
-- **ROCm version**: add a line to `rocm.txt`. Available versions come from the [AMD ROCm APT repository](https://repo.radeon.com/rocm/apt/).
+- **ROCm version**: add a line to `rocm.txt`. Available versions come from the [AMD ROCm 10 repository](https://stable.repo.amd.com/rocm/core/packages/debian13/) (10.0 and newer) or the [historical AMD repository](https://repo.radeon.com/rocm/apt/) (7.2 and older).
 - **New Essaim worker image**: add its kernel string to `kernels.txt`. All listed NVIDIA versions are then compiled for that kernel.
 - **Retiring a version**: remove its line from `nvidia.txt` or `rocm.txt`. It drops out of `manifest.json`, while the old release stays intact.
 
@@ -49,7 +51,7 @@ These files mirror the `drivers/` folder of the Essaim OS repository via `python
 
 - **Build scripts, workflow, and documentation in this repository**: MIT License (`LICENSE`).
 - **Published NVIDIA kernel modules**: NVIDIA `open` kernel module source under MIT/GPL dual license, compiled against Linux kernel headers (GPLv2). Each release includes its exact corresponding source package (`nvidia-kernel-open-dkms`), complemented by the build scripts in this repository.
-- **`essaim-rocm-compat`**: empty virtual package built here under the MIT License.
+- **`essaim-rocm-compat`, `amd-rocm-core`**: companion packages built here under the MIT License, without any AMD file.
 - **NVIDIA, ROCm, and Debian libraries**: never redistributed here; each Hub fetches them directly from upstream repositories under their respective licenses.
 
 ## Scripts
@@ -60,7 +62,8 @@ These files mirror the `drivers/` folder of the Essaim OS repository via `python
 | `nvidia-test.sh VERSION OUT_DIR` | resolves NVIDIA package list and tests offline installation |
 | `nvdriver-modules.sh VERSION OUT_DIR` | compiles alternative `nvidia_rs.ko` modules per listed kernel and builds the firmware `.deb` |
 | `nvdriver-test.sh VERSION OUT_DIR` | tests offline side-by-side installation and clean removal of `nvdriver` |
-| `rocm-test.sh VERSION OUT_DIR` | resolves ROCm package list (including Debian dependencies) and tests offline install/removal |
+| `rocm-test.sh VERSION OUT_DIR` | resolves ROCm package list (including Debian dependencies) and tests offline install, switch from and back to the previous version, and removal |
+| `opencl-check.py` | compiles an OpenCL program for common AMD chips, without any AMD card |
 | `publish.py` | generates version JSON descriptor and uploads GitHub Release assets |
 | `manifest.py` | builds and publishes `manifest.json` |
 | `plan.py` | computes pending matrix versions to build |

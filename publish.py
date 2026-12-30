@@ -31,15 +31,24 @@ def package_version(packages, name):
     return ""
 
 
-COMPAT = "essaim-rocm-compat_1_all.deb"
+def rocm_new(version):
+    """ROCm 10+: new AMD repository and package names (see drivers/lib.sh)."""
+    return int(version.split(".")[0]) >= 10
 
 
-def own_file(folder, file, base_url):
-    """Locally built package uploaded to the release (NVIDIA/nvdriver modules, firmware, or ROCm compat)."""
+def rocm_extra(version):
+    """Small Essaim package published with each ROCm version, and the package name it installs."""
+    if rocm_new(version):
+        return f"amd-rocm-core_{version}_amd64.deb", "rocm-core"
+    return f"essaim-rocm-compat_{version}_all.deb", "essaim-rocm-compat"
+
+
+def own_file(folder, file, package, base_url):
+    """Locally built package uploaded to the release (ROCm companion package)."""
     path = Path(folder) / file
     return {"url": f"{base_url.rstrip('/')}/{file}", "file": file, "size": path.stat().st_size,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "package": file.split("_", 1)[0], "version": file.split("_")[1] if file.count("_") >= 2 else ""}
+            "package": package, "version": file.split("_")[1] if file.count("_") >= 2 else ""}
 
 
 def describe(vendor, version, folder, base_url):
@@ -81,10 +90,14 @@ def describe(vendor, version, folder, base_url):
         desc["modules"] = modules
         desc["remove"] = ["essaim-nvdriver-modules", "essaim-nvdriver-firmware"]
     else:
-        desc["package_version"] = package_version(packages, "rocm-core")
-        desc["extras"] = [own_file(folder, COMPAT, base_url)]
+        file, package = rocm_extra(version)
+        desc["package_version"] = package_version(
+            packages, f"amdrocm-opencl{desc['branch']}" if rocm_new(version) else "rocm-core")
+        desc["extras"] = [own_file(folder, file, package, base_url)]
         # AMD packages to purge when reverting to 'no AMD OpenCL'; shared Debian deps stay installed.
-        desc["remove"] = sorted({p["package"] for p in packages if "repo.radeon.com" in p["url"]})
+        host = "stable.repo.amd.com" if rocm_new(version) else "repo.radeon.com"
+        desc["remove"] = sorted({p["package"] for p in packages if f"://{host}/" in p["url"]}
+                                | ({package} if rocm_new(version) else set()))
     if not desc["package_version"]:
         raise SystemExit("main package version missing from list")
     out = folder / f"{vendor}-{version}.json"
@@ -112,7 +125,7 @@ def upload(vendor, version, folder):
         source = (Path(folder) / f"nvdriver-{version}.source").read_text(encoding="utf-8").strip()
         files.append(str(Path(folder) / source))
     else:
-        files.append(str(Path(folder) / COMPAT))
+        files.append(str(Path(folder) / rocm_extra(version)[0]))
     if gh("release", "view", tag, check=False).returncode != 0:
         if vendor == "nvidia":
             title = f"NVIDIA {version}"

@@ -1,4 +1,5 @@
-# Available AMD OpenCL versions (ROCm, AMD Ubuntu 24.04 repo), sorted oldest to newest.
+# Available AMD OpenCL versions (ROCm), sorted oldest to newest.
 6.4.4
 7.1.1
 7.2.4
+10.2.0

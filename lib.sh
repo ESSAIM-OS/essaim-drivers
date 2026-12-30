@@ -5,8 +5,6 @@ APT="apt-get -y -q -o Dpkg::Use-Pty=0 --no-install-recommends"
 
 # NVIDIA packages installed on a worker besides the kernel module (matches rig/image/customize.sh).
 NV_SET="nvidia-kernel-support firmware-nvidia-gsp nvidia-driver-cuda nvidia-opencl-icd nvidia-persistenced"
-# AMD OpenCL: minimal runtime for miners, plus rocminfo for post-install verification.
-ROCM_SET="rocm-opencl rocminfo"
 # Compiler/header packages purged after module build (matches rig/image/customize.sh).
 PURGE_RE='^(gcc|gcc-14.*|g\+\+.*|cpp|cpp-14.*|libstdc\+\+-14-dev|libgcc-14-dev|linux-headers-.*|linux-kbuild-.*|make|binutils.*|libc6-dev|linux-libc-dev|libc-dev-bin|rpcsvc-proto|libcrypt-dev|libasan8|liblsan0|libubsan1|libtsan2|libhwasan0)$'
 
@@ -49,9 +47,39 @@ Signed-By: /etc/apt/keyrings/nvidia-cuda.asc
 EOF
 }
 
-# ROCm is only published for Ubuntu: use AMD's Ubuntu 24.04 (noble) packages tested here on Debian 13.
+# ROCm 10 moved to a new repository (stable.repo.amd.com), new package names (amdrocm-*X.Y) and a new layout
+# (/opt/rocm/core-X.Y instead of /opt/rocm-X.Y.Z). Older versions keep the historical repository.
+rocm_new() { [ "${1%%.*}" -ge 10 ]; }
+rocm_branch() { echo "$1" | cut -d. -f1,2; }
+
+# AMD OpenCL: minimal runtime for miners, plus rocminfo (in amdrocm-base since ROCm 10) for post-install verification.
+rocm_set() {
+    if rocm_new "$1"; then echo "amdrocm-opencl$(rocm_branch "$1") amdrocm-base$(rocm_branch "$1")"; else echo "rocm-opencl rocminfo"; fi
+}
+
+# AMD host serving a given ROCm version.
+rocm_host() { if rocm_new "$1"; then echo stable.repo.amd.com; else echo repo.radeon.com; fi; }
+
+# ROCm 10+ comes from AMD's Debian 13 repository. Older versions are only published for Ubuntu: AMD's Ubuntu 24.04
+# (noble) packages, tested here on Debian 13.
 amd_sources() {
-    mkdir -p /etc/apt/keyrings
+    mkdir -p /etc/apt/keyrings /etc/apt/preferences.d
+    if rocm_new "$1"; then
+        cp "$HERE/rocm-core.asc" /etc/apt/keyrings/rocm-core.asc
+        cat > /etc/apt/sources.list.d/rocm.sources <<EOF
+Types: deb
+URIs: https://stable.repo.amd.com/rocm/core/packages/debian13
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/rocm-core.asc
+EOF
+        # One repository for every version: hold the exact one requested. The compiler is replaced by build_rocm_extra.
+        b=$(rocm_branch "$1")
+        printf 'Package: amdrocm-*%s\nPin: version %s-*\nPin-Priority: 1001\n\nPackage: amdrocm-llvm*\nPin: version *\nPin-Priority: -1\n' \
+            "$b" "$1" > /etc/apt/preferences.d/essaim-rocm
+        return
+    fi
     cp "$HERE/rocm.asc" /etc/apt/keyrings/rocm.asc
     cat > /etc/apt/sources.list.d/rocm.sources <<EOF
 Types: deb
@@ -62,8 +90,81 @@ Architectures: amd64
 Signed-By: /etc/apt/keyrings/rocm.asc
 EOF
     # Debian also ships older ROCm packages (6.1) with higher epoch/versions; pin AMD's repo higher.
-    mkdir -p /etc/apt/preferences.d
     printf 'Package: *\nPin: origin repo.radeon.com\nPin-Priority: 600\n' > /etc/apt/preferences.d/essaim-rocm
+}
+
+# Small Essaim package shipped with each ROCm release: prints the path of the .deb built in $2 for version $1.
+build_rocm_extra() {
+    ROOT=$(mktemp -d)
+    mkdir -p "$ROOT/DEBIAN"
+    if rocm_new "$1"; then
+        b=$(rocm_branch "$1")
+        # Unpacked first (dpkg follows the file name order): replacing AMD's former rocm-core drops its /opt/rocm link
+        # before the new packages create /opt/rocm/core-X.Y.
+        deb="$2/amd-rocm-core_${1}_amd64.deb"
+        mkdir -p "$ROOT/etc/OpenCL/vendors" "$ROOT/opt/rocm/bin"
+        echo "/opt/rocm/core-$b/lib/opencl/libamdocl64.so" > "$ROOT/etc/OpenCL/vendors/amdocl64.icd"
+        ln -s "../core-$b/bin/rocminfo" "$ROOT/opt/rocm/bin/rocminfo"
+        cat > "$ROOT/DEBIAN/control" <<EOF
+Package: rocm-core
+Version: $1-essaim1
+Architecture: amd64
+Maintainer: Essaim OS <noreply@essaimos.com>
+Section: libs
+Priority: optional
+Depends: amdrocm-opencl$b, amdrocm-base$b
+Provides: amdrocm-llvm$b
+Description: Essaim OS glue for AMD ROCm $1 OpenCL (contains no AMD file)
+ Declares AMD's OpenCL library to the system loader, which AMD packages no longer do since ROCm 10,
+ and stands in for the amdrocm-llvm compiler package: the OpenCL runtime embeds its own compiler.
+EOF
+        cat > "$ROOT/DEBIAN/preinst" <<'EOF'
+#!/bin/sh
+set -e
+# Link left by ROCm 7 and older: /opt/rocm is a real directory from ROCm 10 on.
+if [ -L /opt/rocm ]; then rm -f /opt/rocm; fi
+EOF
+        cat > "$ROOT/DEBIAN/prerm" <<'EOF'
+#!/bin/sh
+set -e
+# Going back to ROCm 7 or older: AMD's rocm-core needs /opt/rocm free to create its link. The files removed here
+# belong to the amdrocm-* packages purged right after.
+if [ "$1" = upgrade ] && dpkg --compare-versions "$2" lt 10; then rm -rf /opt/rocm; fi
+EOF
+        chmod 755 "$ROOT/DEBIAN/preinst" "$ROOT/DEBIAN/prerm"
+    else
+        # rocm-opencl declares dependencies on libelf-dev and libtinfo-dev even though it only needs runtime libs;
+        # without this virtual package they would pull libc6-dev, which is tightly coupled to the worker's libc6.
+        # One file name per ROCm version: Hubs cache packages by name.
+        deb="$2/essaim-rocm-compat_${1}_all.deb"
+        cat > "$ROOT/DEBIAN/control" <<EOF
+Package: essaim-rocm-compat
+Version: $1
+Architecture: all
+Maintainer: Essaim OS <noreply@essaimos.com>
+Section: libs
+Priority: optional
+Depends: libelf1t64, libtinfo6
+Provides: libelf-dev, libtinfo-dev
+Description: Runtime dependencies for AMD OpenCL without development headers
+ rocm-opencl depends on libelf-dev and libtinfo-dev for shared libraries only.
+ This package satisfies them without pulling the C toolchain onto workers.
+EOF
+        # Coming back from ROCm 10: dpkg deletes AMD's /opt/rocm link while purging the amdrocm-* packages, which own
+        # /opt/rocm as a directory. This file trigger runs right after the purge and restores it.
+        echo "interest-noawait /opt/rocm" > "$ROOT/DEBIAN/triggers"
+        cat > "$ROOT/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+if [ "$1" = triggered ] && [ ! -e /opt/rocm ] && [ -e /etc/alternatives/rocm ]; then
+    ln -sfn /etc/alternatives/rocm /opt/rocm
+fi
+EOF
+        chmod 755 "$ROOT/DEBIAN/postinst"
+    fi
+    dpkg-deb --root-owner-group --build "$ROOT" "$deb" >/dev/null
+    rm -rf "$ROOT"
+    echo "$deb"
 }
 
 # Pin an exact Debian package version across all matching NVIDIA packages in the index so apt 3
@@ -135,7 +236,7 @@ fetch_list() {
 }
 
 # Vendor packages are always installed; Debian dependencies are only installed if missing or older.
-VENDOR_HOSTS="developer.download.nvidia.com repo.radeon.com"
+VENDOR_HOSTS="developer.download.nvidia.com repo.radeon.com stable.repo.amd.com"
 
 is_vendor_url() {
     for h in $VENDOR_HOSTS; do
@@ -169,7 +270,7 @@ offline_install() {
     list="$2"
     shift 2
     rm -rf /var/lib/apt/lists/*
-    debs=$(select_debs "$list" "$dir")
+    debs=$(select_debs "$list" "$dir" | sort)   # same order as the agent
     echo "   $(echo "$debs" | grep -c .) package(s) to install out of $(ls "$dir"/*.deb 2>/dev/null | wc -l)"
     if [ -n "$debs" ]; then
         # shellcheck disable=SC2086

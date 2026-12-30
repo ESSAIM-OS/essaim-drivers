@@ -2,12 +2,14 @@
 """Determine driver versions to (re)build for GitHub Actions matrix: prints 'nvidia=[...]', 'rocm=[...]', 'nvdriver=[...]'.
 
 An NVIDIA or nvdriver version is rebuilt if its release is missing or lacks modules for any kernel in kernels.txt;
-a ROCm version is rebuilt if its release is missing. REBUILD=true rebuilds all listed versions.
+a ROCm version is rebuilt if its release is missing or lacks its Essaim companion package. REBUILD=true rebuilds all listed versions.
 """
 import json
 import os
 import subprocess
 from pathlib import Path
+
+from publish import rocm_extra
 
 HERE = Path(__file__).resolve().parent
 
@@ -43,7 +45,7 @@ def main():
             nvidia.append(v)
     for v in listed("rocm.txt"):
         assets = None if rebuild else release_assets(f"rocm-{v}")
-        if assets is None or f"rocm-{v}.json" not in assets:
+        if assets is None or f"rocm-{v}.json" not in assets or rocm_extra(v)[0] not in assets:
             rocm.append(v)
     for v in listed("nvdriver.txt"):
         assets = None if rebuild else release_assets(f"nvdriver-{v}")
