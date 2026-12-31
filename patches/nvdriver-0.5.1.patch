@@ -1,0 +1,2997 @@
+diff --git a/.github/workflows/build-failure-issue.yml b/.github/workflows/build-failure-issue.yml
+index 7ed4126c..864d58c4 100644
+--- a/.github/workflows/build-failure-issue.yml
++++ b/.github/workflows/build-failure-issue.yml
+@@ -30,7 +30,7 @@ concurrency:
+ jobs:
+   report:
+     name: issue per failure fingerprint
+-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'push'
++    if: github.repository == 'nvdriver/nvdriver' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'push'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 10
+     permissions:
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index 249816a6..7831e3f6 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -15,7 +15,7 @@ on:
+   pull_request:
+     types: [opened, synchronize, reopened]
+   push:
+-    branches: [master]
++    branches: [master, main, essaim]
+   workflow_dispatch:
+ 
+ permissions:
+diff --git a/.github/workflows/dco.yml b/.github/workflows/dco.yml
+index d5f79245..121c93f3 100644
+--- a/.github/workflows/dco.yml
++++ b/.github/workflows/dco.yml
+@@ -16,7 +16,7 @@ jobs:
+   dco:
+     name: dco
+     # Dependabot commits carry no sign-off and are exempt.
+-    if: github.event.pull_request.user.login != 'dependabot[bot]'
++    if: github.repository == 'nvdriver/nvdriver' && github.event.pull_request.user.login != 'dependabot[bot]'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 5
+     permissions:
+diff --git a/.github/workflows/draft-nudge.yml b/.github/workflows/draft-nudge.yml
+index b8b41cb1..0cbbf9b6 100644
+--- a/.github/workflows/draft-nudge.yml
++++ b/.github/workflows/draft-nudge.yml
+@@ -25,6 +25,7 @@ concurrency:
+ jobs:
+   nudge:
+     name: nudge stale drafts
++    if: github.repository == 'nvdriver/nvdriver'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 10
+     permissions:
+diff --git a/.github/workflows/generation-documentation.yml b/.github/workflows/generation-documentation.yml
+index f99d61e4..cd469fd0 100644
+--- a/.github/workflows/generation-documentation.yml
++++ b/.github/workflows/generation-documentation.yml
+@@ -16,6 +16,7 @@ concurrency:
+ 
+ jobs:
+   generation-docs:
++    if: github.repository == 'nvdriver/nvdriver'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 5
+     steps:
+diff --git a/.github/workflows/gsp-firmware.yml b/.github/workflows/gsp-firmware.yml
+index bd7d86ce..4539f499 100644
+--- a/.github/workflows/gsp-firmware.yml
++++ b/.github/workflows/gsp-firmware.yml
+@@ -27,6 +27,7 @@ permissions:
+ 
+ jobs:
+   firmware-store:
++    if: github.repository == 'nvdriver/nvdriver'
+     runs-on: ubuntu-24.04
+     strategy:
+       fail-fast: false
+diff --git a/.github/workflows/pr-labels.yml b/.github/workflows/pr-labels.yml
+index 870ea503..7beb0a73 100644
+--- a/.github/workflows/pr-labels.yml
++++ b/.github/workflows/pr-labels.yml
+@@ -28,7 +28,7 @@ concurrency:
+ jobs:
+   label:
+     name: size and area labels
+-    if: github.event.workflow_run.event == 'pull_request'
++    if: github.repository == 'nvdriver/nvdriver' && github.event.workflow_run.event == 'pull_request'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 5
+     permissions:
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index eb286f65..b20c0f3a 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -9,6 +9,7 @@ permissions:
+ 
+ jobs:
+   release:
++    if: github.repository == 'nvdriver/nvdriver'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 30
+     permissions:
+diff --git a/.github/workflows/reopen.yml b/.github/workflows/reopen.yml
+index 923178a9..6463260b 100644
+--- a/.github/workflows/reopen.yml
++++ b/.github/workflows/reopen.yml
+@@ -16,6 +16,7 @@ jobs:
+   reopen:
+     name: reopen
+     if: >-
++      github.repository == 'nvdriver/nvdriver' &&
+       github.event.issue.pull_request &&
+       github.event.issue.state == 'closed' &&
+       github.event.comment.user.login == github.event.issue.user.login &&
+diff --git a/.github/workflows/stale.yml b/.github/workflows/stale.yml
+index 71e365ff..e2ffa3a5 100644
+--- a/.github/workflows/stale.yml
++++ b/.github/workflows/stale.yml
+@@ -25,6 +25,7 @@ concurrency:
+ jobs:
+   stale:
+     name: stale
++    if: github.repository == 'nvdriver/nvdriver'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     permissions:
+diff --git a/README.md b/README.md
+index 9218e62c..24227218 100644
+--- a/README.md
++++ b/README.md
+@@ -1,17 +1,28 @@
+-# nvdriver
++# nvdriver — Essaim OS Low-Power & Mining Edition (`v0.5.1`)
+ 
+ <img width="2172" height="724" alt="nvdriver" src="https://github.com/user-attachments/assets/a8c2c70c-a365-4ad2-a738-7e89e749555e" />
+ 
+-> **Platform:** This is the **Linux** driver repository. For Windows, see **[`nvdriver/nvdriver-windows`](https://github.com/nvdriver/nvdriver-windows)**.<br>
+-> **Website:** [nvdriver.io](https://nvdriver.io)
++> **Essaim OS Integration & Precompiled Packages:** **[essaimos.com](https://essaimos.com)** · **[`ESSAIM-OS/essaim-drivers`](https://github.com/ESSAIM-OS/essaim-drivers)** · **[Low-Power & Mining Guide (`docs/ESSAIM_MINING.md`)](docs/ESSAIM_MINING.md)**<br>
++> **Upstream Project (Linux):** **[`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver)** ([nvdriver.io](https://nvdriver.io)) · *(Windows upstream: [`nvdriver/nvdriver-windows`](https://github.com/nvdriver/nvdriver-windows))*
+ 
+-I am taking applications for co-maintainer, if you have been contributing and wish to help maintain this project, please reach out.  eric@quixi.ai
++> [!IMPORTANT]
++> **Essaim OS Optimized Fork (`v0.5.1`) — Unofficial Third-Party Open-Source Driver (Non-NVIDIA)**
++>
++> `ESSAIM-OS/nvdriver` (`nvidia_rs.ko`) is the **Essaim OS low-power & GPU mining optimized fork** of [`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver). It is an independent, clean-room `#![no_std]` Rust Linux kernel driver and is **NOT affiliated with, endorsed, certified, or supported by NVIDIA Corporation** (in Essaim OS, **Official NVIDIA** open kernel modules remain the default recommended driver, and switching to `nvdriver` runs under a 10-minute supervised trial with automatic rollback).
++>
++> **What Essaim OS adds on top of upstream (`branch: essaim`, release `v0.5.1`):**
++> - **Realtime `mining_mode=1` WFI `16 ms` compute scheduler** (eliminates `CILP`/`GFXP` preemption hashrate dips and `4 Hz` `gpu_nice` lock polling — **`+1.52 TH/s` rock-solid** vs stock `nvidia.ko 620.70.10` on `2× RTX 5080`, **`-32 %` kernel RAM**).
++> - **Companion PCI `D3hot` + compliant ASPM L1** (automatically suspends idle GPU HDMI audio / USB-C PCI functions in `P8` idle).
++> - **Full R620 (`620.70.x`) NVML control translations** (`nvidia-smi -pl` power limits, manual/default fan control + live `hwmon` `pwm1`/`fan1_input`, and **GDDR7 VRAM junction temperature** `temp3_input` alongside `12V-2x6` per-pin current monitoring).
++> - **Per-GPU sysfs low-power tuning** across **Blackwell `RTX 50xx` (`GB202`–`GB207`)**, **Turing–Ada (`RTX 20xx`–`40xx`)**, and **pre-Turing (`Volta` / `Pascal`)**: GDDR7 `P5` `810 MHz` DRAM lock, V/F core voltage lock, `2 s` `P8` idle decay, and live runtime PCIe Gen1–Gen5 link retraining. See **[docs/ESSAIM_MINING.md](docs/ESSAIM_MINING.md)**.
+ 
+ **nvdriver** is a clean-room, open-source Linux kernel driver for NVIDIA GPUs, written in `#![no_std]` Rust. It
+ builds `nvidia_rs.ko`, a drop-in replacement for NVIDIA's proprietary kernel driver that runs the **unmodified NVIDIA
+ userspace**: `libcuda.so`, `nvidia-smi`/NVML, NVENC/NVDEC, Vulkan/OpenGL, PyTorch, cuDNN, NCCL and `llama.cpp`.
+ 
+-**Contents:** [What is it about?](#what-is-it-about) · [What works today](#what-works-today) ·
++**Contents:** [What is it about?](#what-is-it-about) ·
++[Low-power & mining (`0.5.1`)](#essaim-os-low-power--mining-optimizations-051) ·
++[What works today](#what-works-today) ·
+ [Build for your GPU](#build-nvdriver-for-your-gpu) · [How to contribute](#how-to-contribute) ·
+ [Documentation](#documentation) · [Credits](#credits)
+ 
+@@ -35,6 +46,33 @@ userspace**: `libcuda.so`, `nvidia-smi`/NVML, NVENC/NVDEC, Vulkan/OpenGL, PyTorc
+ 
+ ---
+ 
++## Essaim OS Low-Power & Mining Optimizations (`0.5.1`)
++
++All discrete Blackwell **`RTX 50xx`** GPUs (`GB202` RTX 5090, `GB203` RTX 5080 / 5070 Ti, `GB205` RTX 5070, `GB206` RTX 5060 Ti / 5060, `GB207` RTX 5050) and Turing–Ada GSP-RM GPUs share the unified GSP-RM `0x2080_e0af` (`PERF_LIMITS_SET_STATUS_V2`) frequency/voltage locks, R620 (`620.70.x`) NVML control translations, and the `mining_mode=1` WFI compute scheduler in **`0.4.2`**. Full architecture, per-generation `modprobe.d` profiles, `hwmon` sensor reference, and safe rollback instructions are documented in **[docs/ESSAIM_MINING.md](docs/ESSAIM_MINING.md)**.
++
++| Parameter / RM Translation (`/sys/module/nvidia_rs/parameters/`) | `0.5.1` Behavior |
++|---|---|
++| `mining_mode=1` (`0644`, default `1`) | Dedicated realtime compute scheduler: forces `WFI` preemption on `0x2080_1210` (eliminating `CILP`/`GFXP` compute trap dips), assigns `Realtime` priority + `HIGH` runlist interleave + `16 ms` (`16 384 µs`) TSG timeslices (`0xa06c_0103`), disables `4 Hz` (`250 ms`) `gpu_nice` `rmapi_lock` polling, and silences `UVM open` kernel log spam. |
++| Companion PCI `D3hot` + ASPM L1 (automatic under `mining_mode=1`) | Power-gates unbound/idle sibling NVIDIA PCI functions (`0x0403` HDMI Audio, `0x0c03` USB xHCI, `0x0c80` UCSI USB-C) on each GPU slot into `D3hot` and enables `PCIE_LINK_STATE_L1 \| PCIE_LINK_STATE_CLKPM` (restoring `D0` cleanly on `mining_mode=0` or module unload). |
++| R620 fan speed & fan curve (`0x2080_8530` / `0x2080_c531` / `0x2080_852f`) | Translates R620/R595 `FAN_COOLER_GET_CONTROL` (`0x2080_8530`) and `FAN_COOLER_SET_CONTROL` (`0x2080_c531`) onto R580 GSP-RM (`nvmlDeviceSetFanSpeed_v2` / `nvmlDeviceSetDefaultFanSpeed_v2`), and mirrors `0x2080_852f` (`FAN_COOLER_GET_STATUS`) live to `/sys/class/hwmon` `pwm1` (`0–255`) and `fan1_input` (RPM). |
++| R620 power limit & GDDR7 VRAM thermal (`0x2080_a61a` / `0x2080_e61b` / `0x2080_853a`) | Unlocks `nvidia-smi -pl <W>` (`PMGR_PWR_POLICY_GET/SET_CONTROL`) on R620 userspace and exposes GDDR7 VRAM junction temperature (`THERMAL_CHANNEL_GET_INFO` `0x2080_853a` -> `hwmon` `temp3_input` `mem`), alongside opt-in `hwmon_12vhpwr_pins=1\|2` `12V-2x6` rail telemetry. |
++| `mem_clk_max_mhz` / `mem_clk_max_map` + `mem_clk_lock=1` (`0644`) | Locks GDDR6/GDDR6X/GDDR7 DRAM (`MCLK`, `CLK_DOMAIN_MCLK = 0x10`) `MIN == MAX` (`0x78` + `0x75` via `0x2080_e0af`), e.g. `810` or `0000:01:00.0=810` to drop `RTX 50xx` GDDR7 from `15 001 MHz` (`P0`) into `810 MHz` (`P5`). |
++| `gpc_clk_max_mhz` / `gpc_clk_max_map` + `gpc_clk_lock=1` + `gpc_clk_offset_mhz` (`0644`) | Pins `GPCCLK` `MIN == MAX` (`0x79` + `0x76` via `0x2080_e0af`) at the lowest stable V/F voltage point, paired with `gpc_clk_offset_mhz` / `gpc_clk_offset_map` (and `mem_clk_offset_mhz` / `mem_clk_offset_map`) VF curve offsets (`0x2080_d031`). |
++| `force_pcie_gen` / `force_pcie_gen_map` (`0644`) | Runtime-writable live PCIe Gen1–Gen5 upstream bridge + endpoint link retraining (`1` = `2.5 GT/s` Gen1 during compute/mining, `0` = automatic restore to native Gen4/Gen5). |
++| `idle_pstate=1` + `idle_pstate_delay_s=2` (`0644`) | Steps idle headless GPUs down to `P8` (`180 MHz` core / `405 MHz` GDDR7 / `800 mV`) within `2 s` and wakes immediately on compute activity. |
++
++### Live Silicon Benchmark — `2× NVIDIA GeForce RTX 5080` (`GB203`, Linux `6.12`, `pearlhash` `WildRig 1.0.16`)
++
++Verified apples-to-apples comparison on identical `2× RTX 5080` (`GB203`) silicon running NVIDIA R620 (`620.70.10`) userspace on Linux `6.12`:
++
++| Driver & Profile (`2× RTX 5080` `GB203`) | Core / GDDR7 Clocks | Sustained Hashrate (`2× GPU`) | Active Power & Efficiency | `P8` Idle (`2× GPU`) & Companion PCI | Kernel Module Footprint |
++|---|---|---|---|---|---|
++| Official `nvidia.ko` `620.70.10` (`2685 / 810 MHz`) | `2685 / 810 MHz` (`P5`) | `456.28 TH/s` avg (`453.6–457.6 TH/s`, `CILP` dips) | `372.7 W` · `1.224 TH/W` | `18.7 W` (GPU 0 HDMI audio stuck in `D0`) | `22.1 MB` |
++| **`ESSAIM-OS/nvdriver 0.4.2` (`mining_mode=1`)** | `2685 / 810 MHz` (`P5`) | **`457.80 TH/s` avg** (`457.69–457.94 TH/s` rock-solid, **`+1.52 TH/s`**) | **`370.8–373.4 W`** · **`1.226–1.234 TH/W`** | **`18.1–19.2 W`** (both HDMI audio in **`D3hot`**) | **`14.9 MB` (`-32 %`)** |
++| **`ESSAIM-OS/nvdriver 0.4.2` Eco (`2505 / +500 / mem 810`)** | `2505 / 810 MHz` (`838 mV`, `P5`, PCIe `Gen 1`) | **`422.6 TH/s`** | **`332.1 W`** (`166.0 W/GPU`) · **`1.272 TH/W`** | **`18.1–19.2 W`** (both HDMI audio in **`D3hot`**) | **`14.9 MB` (`-32 %`)** |
++
++---
++
+ ## What works today
+ 
+ | GPU family | Path | Status ([details](docs/PARITY_AND_UNLOCKS.md)) |
+@@ -176,6 +214,7 @@ The project milestones group this by architecture: [docs/MILESTONES.md](docs/MIL
+ 
+ ## Documentation
+ 
++- **[docs/ESSAIM_MINING.md](docs/ESSAIM_MINING.md)**: Essaim OS `0.5.1` low-power & mining architecture, DKMS/source build, per-GPU `modprobe.d` & sysfs reference (`RTX 50xx` through Pascal), `hwmon` sensors (`VRAM` junction, `12V-2x6` rail, live `pwm1`/`fan1_input`), and safe rollback to `nvidia.ko`
+ - [docs/INSTALL.md](docs/INSTALL.md): install guide per distribution, Secure Boot, troubleshooting, rollback
+ - [docs/DESKTOP.md](docs/DESKTOP.md): Stage 1 and Stage 2 desktop, boot entries, bridges for the stock modules
+ - [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md): what does not work yet
+diff --git a/dkms.conf b/dkms.conf
+index 449a7f93..78632913 100644
+--- a/dkms.conf
++++ b/dkms.conf
+@@ -1,5 +1,5 @@
+ PACKAGE_NAME="nvdriver"
+-PACKAGE_VERSION="0.5.0"
++PACKAGE_VERSION="0.5.1"
+ 
+ BUILT_MODULE_NAME[0]="nvidia_rs"
+ BUILT_MODULE_LOCATION[0]="kernel-open"
+diff --git a/docs/ESSAIM_MINING.md b/docs/ESSAIM_MINING.md
+new file mode 100644
+index 00000000..2e8fb390
+--- /dev/null
++++ b/docs/ESSAIM_MINING.md
+@@ -0,0 +1,350 @@
++# Essaim OS Low-Power & Mining Guide (`ESSAIM-OS/nvdriver` `0.5.1`)
++
++> [!IMPORTANT]
++> **Unofficial Third-Party Open-Source Kernel Driver**
++>
++> `ESSAIM-OS/nvdriver` (`nvidia_rs.ko`) is an independent, clean-room `#![no_std]` Rust Linux kernel driver forked from [`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver). It is **NOT affiliated with, endorsed, certified, or supported by NVIDIA Corporation**. Use clock, voltage, and fan overrides at your own risk within safe thermal limits.
++
++This guide covers the architecture, standalone build & DKMS packaging, per-generation `modprobe.d` and live `sysfs` tuning, `/sys/class/hwmon` hardware telemetry (`VRAM` junction, fan `pwm1`/RPM, `12V-2x6` rail guard), and safe zero-downtime rollback to NVIDIA's stock `nvidia.ko`.
++
++---
++
++## 1. Architecture Overview
++
++`nvidia_rs.ko` replaces NVIDIA's proprietary kernel modules (`nvidia.ko` and `nvidia-uvm.ko`) in **kernel space only**, while running unmodified standard NVIDIA userspace libraries (`libcuda.so`, `libnvidia-ml.so`, `nvidia-smi`, CUDA miners, and telemetry agents) and standard signed NVIDIA GSP-RM firmware blobs:
++
++```mermaid
++flowchart TD
++    subgraph Userspace["Unmodified NVIDIA Userspace (R580 / R620 620.70.x)"]
++        Miner["CUDA Compute / Miner<br/>(libcuda.so)"]
++        NVML["nvidia-smi / Rig Agent<br/>(libnvidia-ml.so)"]
++        Sysfs["Headless Sysfs & hwmon<br/>(/sys/module/nvidia_rs, /sys/class/hwmon)"]
++    end
++
++    subgraph Kernel["ESSAIM-OS/nvdriver 0.5.1 — nvidia_rs.ko (#![no_std] Rust + C Shim)"]
++        Sched["mining_mode=1 Compute Scheduler<br/>WFI Preemption (0x2080_1210)<br/>Realtime HIGH · 16 ms TSG (0xa06c_0103)<br/>Zero 4 Hz rmapi_lock Polling"]
++        R620["R620 <-> R580 RM Translator<br/>Fan Speed/Curve: 0x2080_8530 / 0x2080_c531<br/>Power Limit: 0x2080_a61a / 0x2080_e61b<br/>VRAM Thermal: 0x2080_853a"]
++        Power["Clock, V/F & Link Governor<br/>0x2080_e0af GPCCLK & GDDR7 MCLK Lock<br/>0x2080_d031 Core/Mem VF Offset<br/>Live PCIe Gen1-Gen5 Retrain · 2 s P8 Idle"]
++        PCI["Headless Companion PCI PM<br/>HDMI Audio / USB-C -> D3hot<br/>PCIe ASPM L1 + CLKPM"]
++    end
++
++    subgraph Hardware["NVIDIA GPU Silicon"]
++        GSP["Turing - Blackwell (RTX 20xx - 50xx)<br/>Signed GSP-RM Firmware (580.178.04)"]
++        PreGSP["Maxwell - Volta (GTX 10xx / P10x / V100)<br/>Native Rust Falcon / PMU / HBMPLL"]
++    end
++
++    Miner --> Sched
++    NVML --> R620
++    Sysfs --> Power
++    Sysfs --> PCI
++    Sched --> GSP
++    Sched --> PreGSP
++    R620 --> GSP
++    Power --> GSP
++    Power --> PreGSP
++    PCI --> Hardware
++```
++
++### Key `0.5.1` Engineering Advantages for Compute & Mining
++
++1. **Zero-Jitter `WFI` Compute Scheduler (`mining_mode=1`):**
++   - Stock `nvidia.ko` defaults compute channels to `CILP` (Compute Instruction-Level Preemption), periodically trapping SMs and causing `2–4 TH/s` downward spikes on high-throughput compute kernels, while desktop-oriented TSGs cycle on `1 ms` (`1 024 µs`) timeslices.
++   - With `mining_mode=1` (enabled by default on hardware builds), `nvidia_rs.ko` rewrites `NV2080_CTRL_CMD_GR_SET_CTXSW_PREEMPTION_MODE` (`0x2080_1210`) to `WFI` (Wait-For-Idle), schedules compute TSGs as `Realtime` class with `HIGH` runlist interleave and `16 ms` (`16 384 µs`) timeslices (`0xa06c_0103`), cancels the `4 Hz` (`250 ms`) `gpu_nice` `rmapi_lock` background workqueue, and demotes `UVM open` log lines to `pr_debug` so multi-process monitors never spam `dmesg`.
++2. **Headless Companion PCI `D3hot` & ASPM L1:**
++   - Discrete GPUs expose sibling PCI functions on `fn 1..7` (`0x0403` HDMI Audio, `0x0c03` USB xHCI, `0x0c80` UCSI USB-C). Without an audio daemon (`snd_hda_intel` unbound or idle), stock headless rigs frequently leave function `.1` stuck in `D0`, preventing deep PCIe package power states.
++   - `nvidia_rs.ko` enables `PCIE_LINK_STATE_L1 | PCIE_LINK_STATE_CLKPM` on function `.0` and transitions unbound/idle companion NVIDIA PCI functions on the same slot into `PCI_D3hot` whenever `mining_mode=1` (restoring `PCI_D0` automatically on `mining_mode=0` or module unload).
++3. **Native R620 (`620.70.x`) Userspace Controls on Proven R580 GSP-RM:**
++   - Translates R620/R595 `NV2080_CTRL_CMD_FAN_COOLER_GET_CONTROL` (`0x2080_8530`) and `SET_CONTROL` (`0x2080_c531`) payloads cleanly onto R580 GSP-RM so `nvmlDeviceSetFanSpeed_v2` and `nvmlDeviceSetDefaultFanSpeed_v2` work out of the box, while mirroring `0x2080_852f` (`FAN_COOLER_GET_STATUS`) directly into `/sys/class/hwmon` `pwm1` and `fan1_input`.
++   - Translates `PMGR_PWR_POLICY_GET_CONTROL` (`0x2080_a61a`) and `SET_CONTROL` (`0x2080_e61b`, both `13 840 B` and `13 876 B` R620 layouts) so `nvidia-smi -pl <watts>` works seamlessly.
++   - Translates `THERMAL_CHANNEL_GET_INFO` (`0x2080_853a`) to expose GDDR6X/GDDR7 VRAM junction sensors.
++4. **32 % Smaller Kernel Module Footprint:**
++   - `nvidia_rs.ko` unifies RMAPI, UVM, GSP-RM RPC routing, and `hwmon` into a `14.9 MB` `#![no_std]` module (compared to `22.1 MB` for stock `nvidia.ko` + `nvidia-uvm.ko`), verified across Linux `6.1` through `6.19+` without requiring `CONFIG_RUST` in the host kernel.
++
++---
++
++## 2. Standalone Build & DKMS Installation
++
++### Prerequisites
++
++1. **Standard NVIDIA Userspace & Firmware:**
++   - Install your distribution's NVIDIA CUDA / NVML userspace (`libcuda.so`, `libnvidia-ml.so.1`, `nvidia-smi` — `580.178.04` or `620.70.x`) and ensure GSP firmware blobs exist under `/lib/firmware/nvidia/580.178.04/` (`gsp_ga10x.bin`, `gsp_tu10x.bin`; plus Ada boot blobs under `/lib/firmware/nvidia/ad102/` for `RTX 40xx`, extracted automatically by `./install.sh` when stock `580.178.04` is present).
++2. **Linux Kernel Headers & Pinned Rust Toolchain:**
++   - Install kernel headers (`/lib/modules/$(uname -r)/build`), `gcc`, `make`, `binutils`, `kmod`, `zstd`, `python3`, and `rustup` (which automatically selects the pinned toolchain and `x86_64-unknown-none` / `aarch64-unknown-none` target from `rust-toolchain.toml`).
++
++### Option A — Direct Source Build & Install
++
++```sh
++git clone https://github.com/ESSAIM-OS/nvdriver.git
++cd nvdriver
++git checkout v0.5.1
++
++# Compile nvidia_rs.ko + companion modules and run the kernel ABI hygiene gate
++make modules
++
++# Install modules, stage firmware, and bind /dev/nvidia* device nodes
++# (Default AUTOLOAD=0 keeps stock nvidia.ko recoverable across reboot;
++#  pass AUTOLOAD=1 AUTO_TUNE=0 on dedicated headless mining rigs to autoload at boot)
++AUTOLOAD=1 AUTO_TUNE=0 LOAD_DESKTOP_KMS=0 ./install.sh
++```
++
++### Option B — Debian / Ubuntu DKMS Package (`nvdriver-dkms_0.5.1-1`)
++
++Builds an isolated `.deb` package that automatically recompiles `nvidia_rs.ko` across kernel upgrades:
++
++```sh
++BUILD_DIR="$(mktemp -d)" && : "${BUILD_DIR:?mktemp -d failed}" &&
++  mkdir -p "$BUILD_DIR/src" &&
++  cp -a Makefile utils.mk version.mk Cargo.toml Cargo.lock rust-toolchain.toml dkms.conf install.sh src kernel-open tools "$BUILD_DIR/src/" &&
++  cp -a packaging/debian "$BUILD_DIR/src/debian" &&
++  (cd "$BUILD_DIR/src" && dpkg-buildpackage -b -us -uc) &&
++  sudo dpkg -i "$BUILD_DIR"/nvdriver-dkms_0.5.1-1_*.deb &&
++  rm -rf "$BUILD_DIR"
++```
++
++*(For Fedora / RHEL RPM packaging see [packaging/fedora/README.md](../packaging/fedora/README.md); for Arch Linux zstd module archives see [packaging/arch/README.md](../packaging/arch/README.md).)*
++
++> [!NOTE]
++> By design, the `nvdriver-dkms` `.deb` and `.rpm` packages default to `AUTOLOAD=0` (they do **not** blacklist stock `nvidia.ko` automatically). On a dedicated headless rig using `nvdriver-dkms`, add `/etc/modprobe.d/99-essaim-mining.conf` (Section 3 below), add `nvidia_rs` to `/etc/modules-load.d/nvidia-rs.conf`, rebuild initramfs (`sudo update-initramfs -u`), and ensure `/dev/nvidia*` device aliases are bound (`sudo bash tools/bind_dev_nodes.sh --bind`).
++
++---
++
++## 3. Recommended `modprobe.d` Profiles by GPU Generation
++
++Create `/etc/modprobe.d/99-essaim-mining.conf` tailored to your rig's GPU generation. All tuning parameters below are also **writable live at runtime** (`0644`) under `/sys/module/nvidia_rs/parameters/` without reloading `nvidia_rs.ko`.
++
++### A. `RTX 50xx` Blackwell (`GB202` RTX 5090 · `GB203` RTX 5080 / 5070 Ti · `GB205` RTX 5070 · `GB206` RTX 5060 Ti / 5060 · `GB207` RTX 5050)
++
++For core-bound algorithms (`pearlhash`, `kheavyhash`, `blake3`, `sha512256d`, `radiant`), locking GDDR7 DRAM to `810 MHz` (`P5`, down from `15 001 MHz` `P0`) cuts ~`28 W` of idle DRAM PHY power per GPU while V/F core locking (`gpc_clk_lock=1` + positive `gpc_clk_offset_mhz`) holds minimum core voltage:
++
++```text
++# /etc/modprobe.d/99-essaim-mining.conf — Dedicated Headless RTX 50xx Rig
++blacklist nvidia
++blacklist nvidia_drm
++blacklist nvidia_modeset
++blacklist nvidia_uvm
++alias char-major-195-* nvidia_rs
++
++options nvidia_rs runtime_engines=1 pci_target=* uvm_sysfs_compat=1 \
++  gsp_abi=620 ga10x_gsp=1 \
++  mining_mode=1 \
++  idle_pstate=1 idle_pstate_delay_s=2 \
++  gpc_clk_lock=1 gpc_clk_max_mhz=2505 gpc_clk_offset_mhz=500 \
++  mem_clk_lock=1 mem_clk_max_mhz=810 \
++  force_pcie_gen=1
++```
++
++- **Max-Hashrate profile (`RTX 5080`):** set `gpc_clk_max_mhz=2685 gpc_clk_offset_mhz=500 mem_clk_max_mhz=810`.
++- **Eco profile (`RTX 5080`):** set `gpc_clk_max_mhz=2505 gpc_clk_offset_mhz=500 mem_clk_max_mhz=810` (`838 mV` V/F lock, `~166 W/GPU`, `1.272 TH/W` on `pearlhash`).
++- **Memory-hard algorithms:** set `mem_clk_max_mhz=0` (unlocks full `P0` GDDR7 bandwidth), `disable_cuda_p2=1`, and tune `mem_clk_offset_mhz` + `nvidia-smi -pl <watts>`.
++- **Mixed multi-GPU rigs:** replace global `gpc_clk_max_mhz` / `mem_clk_max_mhz` with per-PCI-BDF maps, e.g. `gpc_clk_max_map="0000:01:00.0=2685,0000:02:00.0=2505"` and `mem_clk_max_map="0000:01:00.0=810,0000:02:00.0=810"`.
++
++### B. `RTX 40xx` Ada (`AD102`–`AD107`), `RTX 30xx` Ampere (`GA102`–`GA107`, `GA100`), & `RTX 20xx` / `GTX 16xx` Turing (`TU102`–`TU117`)
++
++Turing, Ampere, and Ada share the same GSP-RM `0x2080_e0af` (`PERF_LIMITS_SET_STATUS_V2`) and `0x2080_d031` VF offset infrastructure:
++
++```text
++# Core-bound profile (RTX 40xx / 30xx / 20xx — locks GDDR6/GDDR6X to 810 MHz)
++options nvidia_rs runtime_engines=1 pci_target=* uvm_sysfs_compat=1 \
++  mining_mode=1 idle_pstate=1 idle_pstate_delay_s=2 \
++  gpc_clk_lock=1 gpc_clk_max_mhz=1470 gpc_clk_offset_mhz=200 \
++  mem_clk_lock=1 mem_clk_max_mhz=810 \
++  force_pcie_gen=1
++```
++
++```text
++# Memory-bound / DAG profile (e.g. KawPoW, Autolykos2, Etchash — bypasses CUDA P2 downclock)
++options nvidia_rs runtime_engines=1 pci_target=* uvm_sysfs_compat=1 \
++  mining_mode=1 disable_cuda_p2=1 \
++  gpc_clk_lock=1 gpc_clk_max_mhz=1350 gpc_clk_offset_mhz=150 \
++  mem_clk_max_mhz=0 mem_clk_offset_mhz=1200
++```
++
++*(Note: on Ampere `GA100` / `A100` / `CMP 170HX` HBM2e cards, HBM clock dividers can also be tuned via `ga100_hbm_ndiv` / `ga100_hbm_ndiv_map`.)*
++
++### C. Pre-Turing Native Rust Path (`Volta GV100` / `V100` / `CMP 100-210` & `Pascal GP100`–`GP108` / `GTX 10xx` / `P10x`)
++
++Pre-Turing GPUs do not use GSP-RM; `nvidia_rs.ko` drives their Falcon, PMU VOLT, NAFLL, and HBM2/GDDR5X controllers natively in `#![no_std]` Rust while still applying `mining_mode=1` scheduler optimizations:
++
++- **Volta `GV100` (`Tesla V100` / `CMP 100-210`):**
++  ```text
++  options nvidia_rs runtime_engines=1 pci_target=* uvm_sysfs_compat=1 \
++    mining_mode=1 v100_pmu_volt=1 v100_fan_control=1 \
++    v100_hbm_ndiv=80 v100_p0_gpc_ndiv=172
++  ```
++  - `v100_hbm_ndiv`: `0` = stock `877.5 MHz`; `78` = `1053 MHz` (`+20 %`); `80` = `1080 MHz` (`+23 %`); `82` = `1107 MHz` V100S spec (`+26.2 %`, `1.04 TB/s` STREAM Triad). Supports per-card `v100_hbm_ndiv_map`.
++  - `v100_p0_gpc_ndiv` / `v100_p0_gpc_ndiv_map`: live `0644` GPC NAFLL divider (`160` = `1200 MHz`, `172` = `1290 MHz`, `190` = `1425 MHz` with `v100_pmu_volt=1`).
++- **Pascal `GP100`–`GP108` (`GTX 1060`/`1070`/`1080 Ti`, `P106`/`P104`/`P102`, `Tesla P100`):**
++  ```text
++  options nvidia_rs runtime_engines=1 pci_target=* uvm_sysfs_compat=1 \
++    mining_mode=1 force_pcie_gen=2 gddr5x_timing_profile=0
++  ```
++  - `gddr5x_timing_profile` / `gddr5x_timing_map` (`0644`): runtime GDDR5X memory timing controller on `GP102`/`GP104` (`GTX 1080 Ti` / `P102-100`).
++  - `p100_hbm_ndiv` / `p100_hbm_ndiv_map` (`0644`): runtime HBM2 divider on `Tesla P100` (`GP100`), plus `gp100_cold_post=1` for headless server boards that skip option-ROM POST.
++
++---
++
++## 4. Runtime Sysfs Parameter Reference (`/sys/module/nvidia_rs/parameters/`)
++
++Every `0644` parameter takes effect immediately when written via `sysfs` — **no module reload and no miner restart required**:
++
++| Parameter | Mode | Default | Range / Format | Description |
++|---|---|---|---|---|
++| `mining_mode` | `0644` | `1` | `0` or `1` | `1` = WFI preemption, `Realtime` `HIGH` interleave, `16 ms` TSG timeslice, zero `4 Hz` `gpu_nice` polling, companion PCI `D3hot` + ASPM L1. `0` = desktop `gpu_nice` scheduler & companion PCI `D0`. |
++| `gpc_clk_max_mhz` | `0644` | `0` | `0`, `210..5000` | Global GSP-RM core (`GPCCLK`) target in MHz via `0x2080_e0af` (`0` = unlocked). |
++| `gpc_clk_max_map` | `0644` | `""` | `BDF=MHz,...` | Per-GPU `GPCCLK` target override, e.g. `0000:01:00.0=2685,0000:02:00.0=2505` (`0` unlocks that BDF). |
++| `gpc_clk_lock` | `0644` | `1` | `0` or `1` | `1` = pins `MIN == MAX` (`0x79` + `0x76`) for minimum V/F voltage (`nvidia-smi -lgc`); `0` = ceiling-only (`0x76`). |
++| `gpc_clk_offset_mhz` | `0644` | `0` | signed `i32` MHz | Global GSP-RM `GPCCLK` VF curve offset (`0x2080_d031`), clamped to VBIOS limits (positive shifts frequency up at a lower voltage). |
++| `gpc_clk_offset_map` | `0644` | `""` | `BDF=±MHz,...` | Per-GPU `GPCCLK` VF offset override, e.g. `0000:01:00.0=+500,0000:02:00.0=+450`. |
++| `mem_clk_max_mhz` | `0644` | `0` | `0`, `100..20000` | Global GSP-RM DRAM (`MCLK`) target in MHz via `0x2080_e0af` (`810` locks GDDR6X/GDDR7 to `P5`; `0` = unlocked). |
++| `mem_clk_max_map` | `0644` | `""` | `BDF=MHz,...` | Per-GPU DRAM `MCLK` target override, e.g. `0000:01:00.0=810,0000:02:00.0=810`. |
++| `mem_clk_lock` | `0644` | `1` | `0` or `1` | `1` = pins DRAM `MIN == MAX` (`0x78` + `0x75`, matching `nvidia-smi -lmc`); `0` = ceiling-only (`0x75`). |
++| `mem_clk_offset_mhz` | `0644` | `0` | signed `i32` MHz | Global effective `MCLK` VF offset matching `nvmlDeviceSetMemClkVfOffset`, clamped to VBIOS limits. |
++| `mem_clk_offset_map` | `0644` | `""` | `BDF=±MHz,...` | Per-GPU effective `MCLK` VF offset override. |
++| `force_pcie_gen` | `0644` | `0` | `0..5` | Live PCIe link-speed retraining (`1` = Gen1 `2.5 GT/s`, `2` = Gen2 `5 GT/s`, ..., `0` = restore native max Gen4/Gen5). |
++| `force_pcie_gen_map` | `0644` | `""` | `BDF=0..5,...` | Per-GPU live PCIe link-speed target, e.g. `0000:01:00.0=1,0000:02:00.0=1`. |
++| `idle_pstate` | `0644` | `1` | `0` or `1` | Enables built-in headless idle `P8` power governor (`180 MHz` core / `405 MHz` GDDR7 / `800 mV` when idle). |
++| `idle_pstate_delay_s` | `0644` | `2` | `uint` seconds | Consecutive idle seconds before stepping down to `P8` (wakes immediately on compute work). |
++| `disable_cuda_p2` | `0644` | `0` | `0` or `1` | `1` = ignores CUDA Force-P2 memory downclocking (`0x0080_1909`) for full `P0` memory clocks during CUDA compute. |
++| `hwmon_poll_ms` | `0644` | `500` | `0..60000` ms | Minimum active GSP-RM `hwmon` refresh interval on sysfs reads (`0` = passive NVML mirror only). |
++| `hwmon_12vhpwr_pins` | `0444` | `0` | `0`, `1`, or `2` | Load-time `12V-2x6` / multi-rail per-pin `curr1..6` & `in1..6` telemetry (`1` = allowlisted `12V-2x6` I2C + PMGR rails, `2` = force-probe I2C `0x2b` + PMGR rails). |
++
++### Live Runtime Tuning Examples
++
++```sh
++# Switch live from Max profile (2685 MHz) to Eco profile (2505 MHz + PCIe Gen1) while mining
++echo 2505 | sudo tee /sys/module/nvidia_rs/parameters/gpc_clk_max_mhz
++echo 500  | sudo tee /sys/module/nvidia_rs/parameters/gpc_clk_offset_mhz
++echo 810  | sudo tee /sys/module/nvidia_rs/parameters/mem_clk_max_mhz
++echo 1    | sudo tee /sys/module/nvidia_rs/parameters/force_pcie_gen
++
++# Restore stock unlocked clocks and native PCIe Gen4/Gen5 when switching workloads
++echo 0 | sudo tee /sys/module/nvidia_rs/parameters/gpc_clk_max_mhz
++echo 0 | sudo tee /sys/module/nvidia_rs/parameters/gpc_clk_offset_mhz
++echo 0 | sudo tee /sys/module/nvidia_rs/parameters/mem_clk_max_mhz
++echo 0 | sudo tee /sys/module/nvidia_rs/parameters/force_pcie_gen
++```
++
++---
++
++## 5. Hardware Telemetry & Fan Control (`/sys/class/hwmon` & NVML)
++
++Each GPU registers a native Linux `hwmon` node (`name = nvdriver`) compatible with `lm-sensors`, `btop`, `nvtop`, and Prometheus `node_exporter` — no `libnvidia-ml.so` daemon required:
++
++| `hwmon` Attribute | Unit | Source & Meaning |
++|---|---|---|
++| `temp1_input` / `temp1_max` / `temp1_crit` | `m°C` | Primary GPU die temperature (`nvdriver live TSENSE`), slowdown threshold, and shutdown threshold. |
++| `temp2_input` / `temp2_label` | `m°C` | `hotspot` — GPU die hotspot temperature (when reported by hardware/GSP-RM). |
++| `temp3_input` / `temp3_label` | `m°C` | `mem` — **GDDR6X / GDDR7 / HBM VRAM junction temperature** (unlocked on R620 via `0x2080_853a`). |
++| `power1_average` / `power1_cap` | `µW` | Live board power draw and active TGP power limit (`nvidia-smi -pl <W>` via `0x2080_a61a`/`0x2080_e61b`). |
++| `in0_input` | `mV` | Live GPU core V/F voltage (e.g. `838` = `838 mV` under Eco V/F lock, `800` = `800 mV` in `P8` idle). |
++| `pwm1` / `fan1_input` | `0–255` / `RPM` | Live fan PWM duty cycle (`0–255`) and tachometer speed (`RPM`) mirrored from `0x2080_852f` (`FAN_COOLER_GET_STATUS`). |
++| `gpc_clock_mhz` / `mem_clock_mhz` | `MHz` | Live core (`GPCCLK`) and DRAM (`MCLK`) frequencies. |
++| `gpu_util_pct` / `mem_util_pct` / `pstate` | `%` / `P0..P8` | Live SM compute utilization, memory controller utilization, and active performance state. |
++| `curr1_input`..`curr6_input` / `curr*_crit` | `mA` | *(Opt-in `hwmon_12vhpwr_pins=1\|2`)* Per-pin `12V-2x6` / `12VHPWR` connector or PMGR multi-rail current (`9500 mA` per-pin critical limit + automatic `dmesg` `12VHPWR pin guard alert` on pin imbalance or overload). |
++| `in1_input`..`in6_input` | `mV` | *(Opt-in `hwmon_12vhpwr_pins=1\|2`)* Per-pin `12V-2x6` / PMGR rail supply voltage (`~12 000 mV`). |
++
++### Headless Shell Telemetry & NVML Fan Control
++
++```sh
++# Zero-dependency sysfs dashboard across all GPUs (core/hotspot/VRAM temps, power, voltage, fan, clocks)
++for h in /sys/class/hwmon/hwmon*; do
++  [ "$(cat "$h/name" 2>/dev/null)" = "nvdriver" ] || continue
++  core=$(( $(cat "$h/temp1_input" 2>/dev/null || echo 0) / 1000 ))
++  vram=$(( $(cat "$h/temp3_input" 2>/dev/null || echo 0) / 1000 ))
++  watt=$(( $(cat "$h/power1_average" 2>/dev/null || echo 0) / 1000000 ))
++  mv=$(cat "$h/in0_input" 2>/dev/null || echo -)
++  pwm=$(cat "$h/pwm1" 2>/dev/null || echo -)
++  rpm=$(cat "$h/fan1_input" 2>/dev/null || echo -)
++  gpc=$(cat "$h/gpc_clock_mhz" 2>/dev/null || echo -)
++  mem=$(cat "$h/mem_clock_mhz" 2>/dev/null || echo -)
++  pst=$(cat "$h/pstate" 2>/dev/null || echo -)
++  printf "%s: P%s core=%dC vram=%dC power=%dW volt=%smV fan=%sRPM(pwm=%s) clk=%s/%sMHz\n" \
++    "$(basename "$h")" "$pst" "$core" "$vram" "$watt" "$mv" "$rpm" "$pwm" "$gpc" "$mem"
++done
++
++# Set a fixed 65% fan speed across all coolers on GPU 0 via standard R620 NVML (0x2080_8530 / 0x2080_c531)
++python3 -c '
++import ctypes
++nvml = ctypes.CDLL("libnvidia-ml.so.1")
++nvml.nvmlInit_v2()
++dev = ctypes.c_void_p()
++nvml.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(dev))
++n = ctypes.c_uint()
++nvml.nvmlDeviceGetNumFans(dev, ctypes.byref(n))
++for fan in range(n.value):
++    rc = nvml.nvmlDeviceSetFanSpeed_v2(dev, fan, 65)
++    print(f"fan {fan} -> 65%: rc={rc}")
++nvml.nvmlShutdown()
++'
++```
++
++*(To return fan control to the card's automatic VBIOS thermal curve, call `nvmlDeviceSetDefaultFanSpeed_v2(dev, fan)`.)*
++
++---
++
++## 6. Verified Live Silicon Benchmark (`2× NVIDIA GeForce RTX 5080` `GB203`)
++
++Measured head-to-head on identical `2× RTX 5080` (`GB203`) hardware running Linux `6.12`, NVIDIA `620.70.10` userspace, and `WildRig Multi 1.0.16` (`pearlhash`):
++
++| Driver & Configuration | Clocks (`Core / GDDR7`) | Hashrate (`2× GPU`) | Active Power | Efficiency | `P8` Idle (`2× GPU`) | Kernel Footprint |
++|---|---|---|---|---|---|---|
++| Official `nvidia.ko` `620.70.10` | `2685 / 810 MHz` | `456.28 TH/s` avg (`453.6–457.6 TH/s` `CILP` dips) | `372.7 W` | `1.224 TH/W` | `18.7 W` (GPU 0 HDMI audio in `D0`) | `22.1 MB` |
++| **`ESSAIM-OS/nvdriver 0.4.2` (`mining_mode=1`)** | `2685 / 810 MHz` | **`457.80 TH/s` avg** (`457.69–457.94 TH/s`, **`+1.52 TH/s`**) | **`370.8–373.4 W`** | **`1.226–1.234 TH/W`** | **`18.1–19.2 W`** (both HDMI audio in **`D3hot`**) | **`14.9 MB` (`-32 %`)** |
++| **`ESSAIM-OS/nvdriver 0.4.2` Eco** | `2505 / 810 MHz` (`838 mV`, PCIe `Gen 1`) | **`422.6 TH/s`** | **`332.1 W`** (`166.0 W/GPU`) | **`1.272 TH/W`** | **`18.1–19.2 W`** (both HDMI audio in **`D3hot`**) | **`14.9 MB` (`-32 %`)** |
++
++---
++
++## 7. Safe Rollback to Stock `nvidia.ko`
++
++`ESSAIM-OS/nvdriver` never flashes VBIOS or modifies persistent InfoROM clocks. Switching back to NVIDIA's proprietary `nvidia.ko` restores 100 % stock behavior immediately:
++
++### If installed via `./install.sh`
++
++```sh
++# 1. Stop any running miner or CUDA/NVML processes
++sudo systemctl stop nvidia-persistenced 2>/dev/null || true
++
++# 2. Run the repository uninstaller (unbinds /dev/nvidia* aliases, unloads nvidia_rs*, removes /etc/modprobe.d/nvdriver.conf)
++cd /path/to/nvdriver
++./uninstall.sh
++
++# 3. Remove any custom mining modprobe override and refresh initramfs
++sudo rm -f /etc/modprobe.d/99-essaim-mining.conf /etc/modules-load.d/nvidia-rs.conf
++if command -v update-initramfs >/dev/null 2>&1; then
++  sudo update-initramfs -u
++elif command -v dracut >/dev/null 2>&1; then
++  sudo dracut --regenerate-all --force
++fi
++
++# 4. Reload stock NVIDIA kernel modules
++sudo modprobe nvidia nvidia_uvm
++nvidia-smi
++```
++
++### If installed via `nvdriver-dkms` (`.deb` / `.rpm`)
++
++```sh
++# 1. Stop CUDA/NVML consumers and cleanly unmount any /dev/nvidia* bind mounts created via bind_dev_nodes.sh
++for node in $(findmnt -rn -o TARGET,SOURCE | awk '$1 ~ "^/dev/nvidia" && $2 ~ "nvidia-rs" {print $1}'); do
++  sudo umount -- "$node"
++  [ ! -L "$node" ] && [ -f "$node" ] && [ ! -s "$node" ] && sudo rm -- "$node"
++done
++
++# 2. Unload nvidia_rs modules and remove the DKMS package
++sudo modprobe -r nvidia_rs_drm nvidia_rs_modeset nvidia_rs_peermem nvidia_rs 2>/dev/null || true
++# Debian / Ubuntu:
++sudo apt remove -y nvdriver-dkms
++# Fedora / RHEL:
++# sudo dnf remove -y nvdriver-dkms
++
++# 3. Remove custom modprobe / autoload files, rebuild initramfs, and load stock nvidia.ko
++sudo rm -f /etc/modprobe.d/99-essaim-mining.conf /etc/modules-load.d/nvidia-rs.conf
++sudo depmod -a
++if command -v update-initramfs >/dev/null 2>&1; then
++  sudo update-initramfs -u
++elif command -v dracut >/dev/null 2>&1; then
++  sudo dracut --regenerate-all --force
++fi
++sudo modprobe nvidia nvidia_uvm
++nvidia-smi
++```
+diff --git a/kernel-open/nvidia/diagnostic.c b/kernel-open/nvidia/diagnostic.c
+index 24a3d0fd..60c5b134 100644
+--- a/kernel-open/nvidia/diagnostic.c
++++ b/kernel-open/nvidia/diagnostic.c
+@@ -294,6 +294,6 @@ module_exit(nvidia_rs_exit);
+ MODULE_LICENSE("Dual MIT/GPL");
+ MODULE_DESCRIPTION("Clean-room Rust NVIDIA GPU driver (Maxwell-Blackwell)");
+ MODULE_AUTHOR("nvidia-driver-rs reconstruction project");
+-MODULE_VERSION("0.5.0");
++MODULE_VERSION("0.5.1");
+ /* The releases of the compiled-in driver profiles, for the desktop scripts (`modinfo -F nv_rs_profiles`). */
+ MODULE_INFO(nv_rs_profiles, NV_RS_PROFILES);
+diff --git a/kernel-open/nvidia/gpu_owner.c b/kernel-open/nvidia/gpu_owner.c
+index 3a46889f..75bd3650 100644
+--- a/kernel-open/nvidia/gpu_owner.c
++++ b/kernel-open/nvidia/gpu_owner.c
+@@ -669,13 +669,45 @@ void nv_rs_pmu_power_log(u32 gpu_id, u32 stage, u32 a, u32 b, u32 c)
+     pr_info("nvidia_rs: GV100 PMU power gpu=0x%08x stage=%u a=0x%x b=0x%x c=0x%x\n",
+             gpu_id, stage, a, b, c);
+ }
++static void nv_rs_gsp_clk_override_bump(void);
+ static unsigned int force_pcie_gen = 0;
+-module_param(force_pcie_gen, uint, 0644);
+-MODULE_PARM_DESC(force_pcie_gen, "Opt-in PCIe link-speed override (0=untouched default, 2=Gen2 5GT/s, 3=Gen3 8GT/s, 4=Gen4 16GT/s for CMP/P10x/legacy hosts, #168)");
++static int force_pcie_gen_set(const char *val, const struct kernel_param *kp)
++{
++    unsigned int parsed = 0;
++    int ret = kstrtouint(val, 0, &parsed);
++    if (ret != 0)
++        return ret;
++    if (parsed > 5)
++        return -EINVAL;
++    WRITE_ONCE(*(unsigned int *)kp->arg, parsed);
++    nv_rs_gsp_clk_override_bump();
++    return 0;
++}
++static const struct kernel_param_ops force_pcie_gen_ops = {
++    .set = force_pcie_gen_set,
++    .get = param_get_uint,
++};
++module_param_cb(force_pcie_gen, &force_pcie_gen_ops, &force_pcie_gen, 0644);
++MODULE_PARM_DESC(force_pcie_gen, "Opt-in live PCIe link-speed target (0=native max default, 1=Gen1 2.5GT/s, 2=Gen2 5GT/s, 3=Gen3 8GT/s, 4=Gen4 16GT/s, 5=Gen5 32GT/s; runtime-writable via sysfs)");
+ u32 nv_rs_force_pcie_gen(void) { return READ_ONCE(force_pcie_gen); }
+ static char force_pcie_gen_map[256] = "";
+-module_param_string(force_pcie_gen_map, force_pcie_gen_map, sizeof(force_pcie_gen_map), 0644);
+-MODULE_PARM_DESC(force_pcie_gen_map, "Optional per-PCI-BDF PCIe link-speed overrides, e.g. '0000:01:00.0=2,02:00.0=3' (0 disables on that BDF, #168)");
++static int force_pcie_gen_map_set(const char *val, const struct kernel_param *kp)
++{
++    int ret = param_set_copystring(val, kp);
++    if (ret == 0)
++        nv_rs_gsp_clk_override_bump();
++    return ret;
++}
++static const struct kernel_param_ops force_pcie_gen_map_ops = {
++    .set = force_pcie_gen_map_set,
++    .get = param_get_string,
++};
++static struct kparam_string force_pcie_gen_map_kps = {
++    .maxlen = sizeof(force_pcie_gen_map),
++    .string = force_pcie_gen_map,
++};
++module_param_cb(force_pcie_gen_map, &force_pcie_gen_map_ops, &force_pcie_gen_map_kps, 0644);
++MODULE_PARM_DESC(force_pcie_gen_map, "Optional per-PCI-BDF live PCIe link-speed overrides, e.g. '0000:01:00.0=1,0d:00.0=1' (0 restores native max on that BDF)");
+ size_t nv_rs_force_pcie_gen_map_copy(u8 *out, size_t cap)
+ {
+     size_t n, i;
+@@ -747,13 +779,77 @@ int nv_rs_pci_upstream_set_target_gen(struct nv_rs_pci *pci, u32 target_gen)
+     lnkctl2 = (u16)((lnkctl2 & ~PCI_EXP_LNKCTL2_TLS) | (target_gen & PCI_EXP_LNKCTL2_TLS));
+     return pcie_capability_write_word(bridge, PCI_EXP_LNKCTL2, lnkctl2);
+ }
++int nv_rs_pci_retrain_upstream_gen(struct nv_rs_pci *pci, u32 req_gen)
++{
++    struct device *device = pci ? nv_rs_pci_device(pci) : NULL;
++    struct pci_dev *pdev, *bridge;
++    u32 br_cap = 0, dev_cap = 0, br_max, dev_max, hw_max, target;
++    u16 br_ctl2 = 0, dev_ctl2 = 0, lnkctl = 0, lnksta = 0;
++    int rc, i;
++
++    if (!device || req_gen > 5)
++        return -EINVAL;
++    pdev = to_pci_dev(device);
++    bridge = pci_upstream_bridge(pdev);
++    if (!bridge || !pci_is_pcie(bridge) || !pci_is_pcie(pdev))
++        return 0;
++    if (pcie_capability_read_dword(bridge, PCI_EXP_LNKCAP, &br_cap) != 0)
++        return 0;
++    if (pcie_capability_read_dword(pdev, PCI_EXP_LNKCAP, &dev_cap) != 0)
++        return 0;
++    br_max = br_cap & PCI_EXP_LNKCAP_SLS;
++    dev_max = dev_cap & PCI_EXP_LNKCAP_SLS;
++    if (br_max == 0 || dev_max == 0)
++        return 0;
++    hw_max = br_max < dev_max ? br_max : dev_max;
++    if (hw_max > 5)
++        hw_max = 5;
++    target = (req_gen == 0 || req_gen > hw_max) ? hw_max : req_gen;
++
++    if (pcie_capability_read_word(bridge, PCI_EXP_LNKSTA, &lnksta) == 0 &&
++        (u32)(lnksta & PCI_EXP_LNKSTA_CLS) == target &&
++        pcie_capability_read_word(bridge, PCI_EXP_LNKCTL2, &br_ctl2) == 0 &&
++        (u32)(br_ctl2 & PCI_EXP_LNKCTL2_TLS) == target)
++        return 0;
++
++    if (pcie_capability_read_word(pdev, PCI_EXP_LNKCTL2, &dev_ctl2) == 0) {
++        dev_ctl2 = (u16)((dev_ctl2 & ~PCI_EXP_LNKCTL2_TLS) | (target & PCI_EXP_LNKCTL2_TLS));
++        pcie_capability_write_word(pdev, PCI_EXP_LNKCTL2, dev_ctl2);
++    }
++    if (pcie_capability_read_word(bridge, PCI_EXP_LNKCTL2, &br_ctl2) != 0)
++        return 0;
++    br_ctl2 = (u16)((br_ctl2 & ~PCI_EXP_LNKCTL2_TLS) | (target & PCI_EXP_LNKCTL2_TLS));
++    rc = pcie_capability_write_word(bridge, PCI_EXP_LNKCTL2, br_ctl2);
++    if (rc != 0)
++        return rc;
++
++    if (pcie_capability_read_word(bridge, PCI_EXP_LNKCTL, &lnkctl) != 0)
++        return 0;
++    rc = pcie_capability_write_word(bridge, PCI_EXP_LNKCTL, (u16)(lnkctl | PCI_EXP_LNKCTL_RL));
++    if (rc != 0)
++        return rc;
++
++    for (i = 0; i < 500; i++) {
++        if (pcie_capability_read_word(bridge, PCI_EXP_LNKSTA, &lnksta) != 0)
++            break;
++        if ((lnksta & PCI_EXP_LNKSTA_LT) == 0)
++            break;
++        udelay(100);
++    }
++    if (pcie_capability_read_word(bridge, PCI_EXP_LNKSTA, &lnksta) == 0) {
++        dev_info(device, "nvidia_rs: PCIe link speed target Gen%u -> negotiated Gen%u (x%u)\n",
++                 target, (u32)(lnksta & PCI_EXP_LNKSTA_CLS),
++                 (u32)((lnksta & PCI_EXP_LNKSTA_NLW) >> PCI_EXP_LNKSTA_NLW_SHIFT));
++    }
++    return 0;
++}
+ static bool idle_pstate = true;
+ module_param(idle_pstate, bool, 0644);
+ MODULE_PARM_DESC(idle_pstate, "Built-in headless idle P-state power governor (default 1; steps GPC & LOGIC rail to P8 low-power idle after idle_pstate_delay_s and wakes immediately on activity, #169/#397)");
+ bool nv_rs_idle_pstate(void) { return READ_ONCE(idle_pstate); }
+-static unsigned int idle_pstate_delay_s = 5;
++static unsigned int idle_pstate_delay_s = 2;
+ module_param(idle_pstate_delay_s, uint, 0644);
+-MODULE_PARM_DESC(idle_pstate_delay_s, "Consecutive idle seconds before idle_pstate steps down clocks (default 5, #169)");
++MODULE_PARM_DESC(idle_pstate_delay_s, "Consecutive idle seconds before idle_pstate steps down clocks (default 2, #169)");
+ u32 nv_rs_idle_pstate_delay_s(void) { return READ_ONCE(idle_pstate_delay_s); }
+ static unsigned int idle_pstate_gpc_khz = 0;
+ module_param(idle_pstate_gpc_khz, uint, 0644);
+@@ -896,14 +992,20 @@ MODULE_PARM_DESC(disable_cuda_p2, "Opt-in: ignore CUDA Force-P2 memory downclock
+ bool nv_rs_disable_cuda_p2(void) { return disable_cuda_p2; }
+ #define NV_RS_GSP_CLK_MAX_MIN_MHZ 210u
+ #define NV_RS_GSP_CLK_MAX_MAX_MHZ 5000u
++#define NV_RS_GSP_MEM_MAX_MIN_MHZ 100u
++#define NV_RS_GSP_MEM_MAX_MAX_MHZ 20000u
+ #define NV_RS_GSP_CLK_RETRY_MAX 5
+ 
+ static int gpc_clk_offset_mhz;
+ static int mem_clk_offset_mhz;
+ static unsigned int gpc_clk_max_mhz;
++static unsigned int mem_clk_max_mhz;
++static bool gpc_clk_lock = true;
++static bool mem_clk_lock = true;
+ static char gpc_clk_offset_map[256] = "";
+ static char mem_clk_offset_map[256] = "";
+ static char gpc_clk_max_map[256] = "";
++static char mem_clk_max_map[256] = "";
+ static atomic_t gsp_clk_override_gen = ATOMIC_INIT(0);
+ static atomic_t gsp_clk_any_override = ATOMIC_INIT(0);
+ static atomic_t gsp_clk_exiting = ATOMIC_INIT(0);
+@@ -974,9 +1076,13 @@ static void nv_rs_gsp_clk_override_bump(void)
+     bool any = gpc_clk_offset_mhz != 0 ||
+                mem_clk_offset_mhz != 0 ||
+                gpc_clk_max_mhz != 0 ||
++               mem_clk_max_mhz != 0 ||
++               force_pcie_gen != 0 ||
+                gpc_clk_offset_map[0] != '\0' ||
+                mem_clk_offset_map[0] != '\0' ||
+-               gpc_clk_max_map[0] != '\0';
++               gpc_clk_max_map[0] != '\0' ||
++               mem_clk_max_map[0] != '\0' ||
++               force_pcie_gen_map[0] != '\0';
+ 
+     atomic_set(&gsp_clk_any_override, any ? 1 : 0);
+     smp_wmb();
+@@ -986,6 +1092,19 @@ static void nv_rs_gsp_clk_override_bump(void)
+         mod_delayed_work(NV_RS_SYSTEM_PERCPU_WQ, &gsp_clk_override_work, 0);
+ }
+ 
++static int gsp_clk_bool_set(const char *val, const struct kernel_param *kp)
++{
++    int ret = param_set_bool(val, kp);
++    if (ret == 0)
++        nv_rs_gsp_clk_override_bump();
++    return ret;
++}
++
++static const struct kernel_param_ops gsp_clk_bool_ops = {
++    .set = gsp_clk_bool_set,
++    .get = param_get_bool,
++};
++
+ static int gsp_clk_int_set(const char *val, const struct kernel_param *kp)
+ {
+     int ret = param_set_int(val, kp);
+@@ -1018,6 +1137,25 @@ static const struct kernel_param_ops gsp_clk_max_mhz_ops = {
+     .get = param_get_uint,
+ };
+ 
++static int gsp_mem_max_mhz_set(const char *val, const struct kernel_param *kp)
++{
++    unsigned int parsed = 0;
++    int ret = kstrtouint(val, 0, &parsed);
++    if (ret != 0)
++        return ret;
++    if (parsed != 0 &&
++        (parsed < NV_RS_GSP_MEM_MAX_MIN_MHZ || parsed > NV_RS_GSP_MEM_MAX_MAX_MHZ))
++        return -EINVAL;
++    WRITE_ONCE(*(unsigned int *)kp->arg, parsed);
++    nv_rs_gsp_clk_override_bump();
++    return 0;
++}
++
++static const struct kernel_param_ops gsp_mem_max_mhz_ops = {
++    .set = gsp_mem_max_mhz_set,
++    .get = param_get_uint,
++};
++
+ static bool gsp_clk_is_space(char c)
+ {
+     return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+@@ -1148,7 +1286,7 @@ static bool gsp_clk_parse_dec_i32(const char *s, size_t len)
+     return mag <= 0x7fffffffu;
+ }
+ 
+-static bool gsp_clk_map_valid(const char *val, bool is_signed)
++static bool gsp_clk_map_valid_range(const char *val, bool is_signed, u32 min_mhz, u32 max_mhz)
+ {
+     const char *p;
+     const char *end;
+@@ -1199,8 +1337,7 @@ static bool gsp_clk_map_valid(const char *val, bool is_signed)
+         } else {
+             if (!gsp_clk_parse_dec_u32(v, v_len, &mhz))
+                 return false;
+-            if (mhz != 0 &&
+-                (mhz < NV_RS_GSP_CLK_MAX_MIN_MHZ || mhz > NV_RS_GSP_CLK_MAX_MAX_MHZ))
++            if (mhz != 0 && (mhz < min_mhz || mhz > max_mhz))
+                 return false;
+         }
+         if (comma == end)
+@@ -1212,6 +1349,11 @@ static bool gsp_clk_map_valid(const char *val, bool is_signed)
+     return true;
+ }
+ 
++static bool gsp_clk_map_valid(const char *val, bool is_signed)
++{
++    return gsp_clk_map_valid_range(val, is_signed, NV_RS_GSP_CLK_MAX_MIN_MHZ, NV_RS_GSP_CLK_MAX_MAX_MHZ);
++}
++
+ static int gsp_clk_map_set(const char *val, const struct kernel_param *kp)
+ {
+     int ret = param_set_copystring(val, kp);
+@@ -1244,6 +1386,18 @@ static const struct kernel_param_ops gsp_clk_max_map_ops = {
+     .get = param_get_string,
+ };
+ 
++static int gsp_mem_max_map_set(const char *val, const struct kernel_param *kp)
++{
++    if (!gsp_clk_map_valid_range(val, false, NV_RS_GSP_MEM_MAX_MIN_MHZ, NV_RS_GSP_MEM_MAX_MAX_MHZ))
++        return -EINVAL;
++    return gsp_clk_map_set(val, kp);
++}
++
++static const struct kernel_param_ops gsp_mem_max_map_ops = {
++    .set = gsp_mem_max_map_set,
++    .get = param_get_string,
++};
++
+ static struct kparam_string gpc_clk_offset_map_kps = {
+     .maxlen = sizeof(gpc_clk_offset_map),
+     .string = gpc_clk_offset_map,
+@@ -1256,19 +1410,31 @@ static struct kparam_string gpc_clk_max_map_kps = {
+     .maxlen = sizeof(gpc_clk_max_map),
+     .string = gpc_clk_max_map,
+ };
++static struct kparam_string mem_clk_max_map_kps = {
++    .maxlen = sizeof(mem_clk_max_map),
++    .string = mem_clk_max_map,
++};
+ 
+ module_param_cb(gpc_clk_offset_mhz, &gsp_clk_int_ops, &gpc_clk_offset_mhz, 0644);
+ MODULE_PARM_DESC(gpc_clk_offset_mhz, "Opt-in GSP-RM GPU core (GPCCLK) VF offset in MHz, clamped to VBIOS bounds (runtime-writable via sysfs; default: 0)");
+ module_param_cb(mem_clk_offset_mhz, &gsp_clk_int_ops, &mem_clk_offset_mhz, 0644);
+ MODULE_PARM_DESC(mem_clk_offset_mhz, "Opt-in GSP-RM memory (MCLK) effective VF offset in MHz matching NVML nvmlDeviceSetMemClkVfOffset (1000 = +500 MHz real GDDR6), clamped to VBIOS bounds (runtime-writable via sysfs; default: 0)");
+ module_param_cb(gpc_clk_max_mhz, &gsp_clk_max_mhz_ops, &gpc_clk_max_mhz, 0644);
+-MODULE_PARM_DESC(gpc_clk_max_mhz, "Opt-in GSP-RM GPU core (GPCCLK) frequency ceiling in MHz via 0x2080_e0af (0=unlocked default; 210..5000 MHz, runtime-writable via sysfs)");
++MODULE_PARM_DESC(gpc_clk_max_mhz, "Opt-in GSP-RM GPU core (GPCCLK) frequency lock/ceiling in MHz via 0x2080_e0af (0=unlocked default; 210..5000 MHz, runtime-writable via sysfs)");
++module_param_cb(mem_clk_max_mhz, &gsp_mem_max_mhz_ops, &mem_clk_max_mhz, 0644);
++MODULE_PARM_DESC(mem_clk_max_mhz, "Opt-in GSP-RM DRAM/VRAM (MCLK) frequency lock/ceiling in MHz via 0x2080_e0af, e.g. 810 for low-power GDDR6X/GDDR7 compute/mining on RTX 40xx/50xx (0=unlocked default; 100..20000 MHz, runtime-writable via sysfs)");
++module_param_cb(gpc_clk_lock, &gsp_clk_bool_ops, &gpc_clk_lock, 0644);
++MODULE_PARM_DESC(gpc_clk_lock, "Pin GPCCLK MIN==MAX (0x79+0x76) when gpc_clk_max_mhz/map is active for minimum V/F voltage (default: 1; 0=ceiling-only 0x76)");
++module_param_cb(mem_clk_lock, &gsp_clk_bool_ops, &mem_clk_lock, 0644);
++MODULE_PARM_DESC(mem_clk_lock, "Pin DRAM/MCLK MIN==MAX (0x78+0x75) when mem_clk_max_mhz/map is active matching nvidia-smi -lmc (default: 1; 0=ceiling-only 0x75)");
+ module_param_cb(gpc_clk_offset_map, &gsp_clk_offset_map_ops, &gpc_clk_offset_map_kps, 0644);
+ MODULE_PARM_DESC(gpc_clk_offset_map, "Optional per-PCI-BDF GSP-RM GPCCLK VF offset overrides in MHz, e.g. '0000:01:00.0=+180,02:00.0=-100' (runtime-writable via sysfs)");
+ module_param_cb(mem_clk_offset_map, &gsp_clk_offset_map_ops, &mem_clk_offset_map_kps, 0644);
+ MODULE_PARM_DESC(mem_clk_offset_map, "Optional per-PCI-BDF GSP-RM effective MCLK VF offset overrides in MHz, e.g. '0000:01:00.0=500,02:00.0=0' (runtime-writable via sysfs)");
+ module_param_cb(gpc_clk_max_map, &gsp_clk_max_map_ops, &gpc_clk_max_map_kps, 0644);
+-MODULE_PARM_DESC(gpc_clk_max_map, "Optional per-PCI-BDF GSP-RM GPCCLK frequency ceiling overrides in MHz, e.g. '0000:01:00.0=2550,02:00.0=0' (runtime-writable via sysfs)");
++MODULE_PARM_DESC(gpc_clk_max_map, "Optional per-PCI-BDF GSP-RM GPCCLK frequency lock/ceiling overrides in MHz, e.g. '0000:01:00.0=2700,02:00.0=0' (runtime-writable via sysfs)");
++module_param_cb(mem_clk_max_map, &gsp_mem_max_map_ops, &mem_clk_max_map_kps, 0644);
++MODULE_PARM_DESC(mem_clk_max_map, "Optional per-PCI-BDF GSP-RM DRAM/MCLK frequency lock/ceiling overrides in MHz, e.g. '0000:01:00.0=810,0d:00.0=810' (runtime-writable via sysfs)");
+ 
+ static size_t nv_rs_copy_param_string_locked(const char *src, size_t src_cap, u8 *out, size_t cap)
+ {
+@@ -1288,6 +1454,9 @@ static size_t nv_rs_copy_param_string_locked(const char *src, size_t src_cap, u8
+ int nv_rs_gpc_clk_offset_mhz(void) { return READ_ONCE(gpc_clk_offset_mhz); }
+ int nv_rs_mem_clk_offset_mhz(void) { return READ_ONCE(mem_clk_offset_mhz); }
+ u32 nv_rs_gpc_clk_max_mhz(void) { return READ_ONCE(gpc_clk_max_mhz); }
++u32 nv_rs_mem_clk_max_mhz(void) { return READ_ONCE(mem_clk_max_mhz); }
++bool nv_rs_gpc_clk_lock(void) { return READ_ONCE(gpc_clk_lock); }
++bool nv_rs_mem_clk_lock(void) { return READ_ONCE(mem_clk_lock); }
+ bool nv_rs_gsp_clk_any_override_configured(void)
+ {
+     return atomic_read(&gsp_clk_any_override) != 0;
+@@ -1301,13 +1470,20 @@ void nv_rs_gsp_clk_override_snapshot(struct nv_rs_gsp_clk_snapshot *out)
+     out->gpc_offset_mhz = (s32)READ_ONCE(gpc_clk_offset_mhz);
+     out->mem_offset_mhz = (s32)READ_ONCE(mem_clk_offset_mhz);
+     out->gpc_max_mhz = (u32)READ_ONCE(gpc_clk_max_mhz);
++    out->mem_max_mhz = (u32)READ_ONCE(mem_clk_max_mhz);
++    out->force_pcie_gen = (u32)READ_ONCE(force_pcie_gen);
+     out->gpc_map_len = (u16)nv_rs_copy_param_string_locked(
+         gpc_clk_offset_map, sizeof(gpc_clk_offset_map), out->gpc_map, sizeof(out->gpc_map));
+     out->mem_map_len = (u16)nv_rs_copy_param_string_locked(
+         mem_clk_offset_map, sizeof(mem_clk_offset_map), out->mem_map, sizeof(out->mem_map));
+     out->max_map_len = (u16)nv_rs_copy_param_string_locked(
+         gpc_clk_max_map, sizeof(gpc_clk_max_map), out->max_map, sizeof(out->max_map));
+-    out->_pad = 0;
++    out->mem_max_map_len = (u16)nv_rs_copy_param_string_locked(
++        mem_clk_max_map, sizeof(mem_clk_max_map), out->mem_max_map, sizeof(out->mem_max_map));
++    out->pcie_gen_map_len = (u16)nv_rs_copy_param_string_locked(
++        force_pcie_gen_map, sizeof(force_pcie_gen_map), out->pcie_gen_map, sizeof(out->pcie_gen_map));
++    out->gpc_clk_lock = READ_ONCE(gpc_clk_lock) ? 1u : 0u;
++    out->mem_clk_lock = READ_ONCE(mem_clk_lock) ? 1u : 0u;
+     kernel_param_unlock(THIS_MODULE);
+ }
+ void nv_rs_gsp_clk_override_exit(void)
+diff --git a/kernel-open/nvidia/gpu_owner.h b/kernel-open/nvidia/gpu_owner.h
+index 67e44f59..13f7b391 100644
+--- a/kernel-open/nvidia/gpu_owner.h
++++ b/kernel-open/nvidia/gpu_owner.h
+@@ -65,17 +65,27 @@ struct nv_rs_gsp_clk_snapshot {
+     s32 gpc_offset_mhz;
+     s32 mem_offset_mhz;
+     u32 gpc_max_mhz;
++    u32 mem_max_mhz;
++    u32 force_pcie_gen;
+     u16 gpc_map_len;
+     u16 mem_map_len;
+     u16 max_map_len;
+-    u16 _pad;
++    u16 mem_max_map_len;
++    u16 pcie_gen_map_len;
++    u8 gpc_clk_lock;
++    u8 mem_clk_lock;
+     u8 gpc_map[256];
+     u8 mem_map[256];
+     u8 max_map[256];
++    u8 mem_max_map[256];
++    u8 pcie_gen_map[256];
+ };
+ int nv_rs_gpc_clk_offset_mhz(void);
+ int nv_rs_mem_clk_offset_mhz(void);
+ u32 nv_rs_gpc_clk_max_mhz(void);
++u32 nv_rs_mem_clk_max_mhz(void);
++bool nv_rs_gpc_clk_lock(void);
++bool nv_rs_mem_clk_lock(void);
+ bool nv_rs_gsp_clk_any_override_configured(void);
+ void nv_rs_gsp_clk_override_snapshot(struct nv_rs_gsp_clk_snapshot *out);
+ void nv_rs_gsp_clk_override_schedule_retry(void);
+@@ -179,6 +189,7 @@ size_t nv_rs_force_pcie_gen_map_copy(u8 *out, size_t cap);
+ u32 nv_rs_pci_upstream_max_gen(struct nv_rs_pci *pci);
+ int nv_rs_pci_upstream_get_target_gen(struct nv_rs_pci *pci);
+ int nv_rs_pci_upstream_set_target_gen(struct nv_rs_pci *pci, u32 target_gen);
++int nv_rs_pci_retrain_upstream_gen(struct nv_rs_pci *pci, u32 req_gen);
+ u32 nv_rs_gddr5x_timing_profile(void);
+ u32 nv_rs_gm107_cg(void);
+ size_t nv_rs_gddr5x_timing_map_copy(u8 *out, size_t cap);
+diff --git a/kernel-open/nvidia/pci_driver.c b/kernel-open/nvidia/pci_driver.c
+index 3a4e6709..46ccc730 100644
+--- a/kernel-open/nvidia/pci_driver.c
++++ b/kernel-open/nvidia/pci_driver.c
+@@ -176,8 +176,62 @@ static void nv_rs_pci_rmapi_release(void *cookie)
+ {
+     nv_rs_pci_put(cookie);
+ }
+-#ifdef CONFIG_PCI_IOV
+ static struct pci_driver nv_rs_driver;
++
++static bool nv_rs_is_companion_pci_class(u32 class_code)
++{
++    u32 base_sub = (class_code >> 8) & 0xffffu;
++    return base_sub == PCI_CLASS_MULTIMEDIA_HD_AUDIO ||
++           base_sub == PCI_CLASS_SERIAL_USB ||
++           base_sub == 0x0c80u;
++}
++
++static void nv_rs_pci_companion_pm_apply(struct pci_dev *gpu_pdev, bool enable)
++{
++    unsigned int domain, bus, slot, fn;
++
++    if (!gpu_pdev || !gpu_pdev->bus || PCI_FUNC(gpu_pdev->devfn) != 0)
++        return;
++#if defined(CONFIG_PCIEASPM)
++    if (enable)
++        pci_enable_link_state(gpu_pdev, PCIE_LINK_STATE_L1 | PCIE_LINK_STATE_CLKPM);
++#endif
++    domain = (unsigned int)pci_domain_nr(gpu_pdev->bus);
++    bus = (unsigned int)gpu_pdev->bus->number;
++    slot = (unsigned int)PCI_SLOT(gpu_pdev->devfn);
++    for (fn = 1; fn < 8; fn++) {
++        struct pci_dev *sib = pci_get_domain_bus_and_slot((int)domain, bus,
++                                                          PCI_DEVFN(slot, fn));
++        if (!sib)
++            continue;
++        if (sib->vendor == PCI_VENDOR_ID_NVIDIA &&
++            nv_rs_is_companion_pci_class(sib->class) &&
++            device_trylock(&sib->dev)) {
++            if (!sib->driver) {
++                pci_set_power_state(sib, enable ? PCI_D3hot : PCI_D0);
++            } else if (enable) {
++#ifdef CONFIG_PM
++                pm_runtime_allow(&sib->dev);
++                pm_request_idle(&sib->dev);
++#endif
++            }
++            device_unlock(&sib->dev);
++        }
++        pci_dev_put(sib);
++    }
++}
++
++void nv_rs_pci_sync_companion_pm(bool enable)
++{
++    struct pci_dev *pdev = NULL;
++
++    while ((pdev = pci_get_device(PCI_VENDOR_ID_NVIDIA, PCI_ANY_ID, pdev)) != NULL) {
++        if (READ_ONCE(pdev->driver) == &nv_rs_driver && PCI_FUNC(pdev->devfn) == 0)
++            nv_rs_pci_companion_pm_apply(pdev, enable);
++    }
++}
++
++#ifdef CONFIG_PCI_IOV
+ static struct workqueue_struct *nv_rs_sriov_wq;
+ static DEFINE_MUTEX(nv_rs_sriov_guard_lock);
+ static LIST_HEAD(nv_rs_sriov_disabling_list);
+@@ -344,6 +398,8 @@ static int nv_rs_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+                  rtd3_delay_ms);
+     }
+ #endif
++    if (nv_rs_mining_mode())
++        nv_rs_pci_companion_pm_apply(pdev, true);
+     return 0;
+ fail_lease:
+     nv_rs_pci_mark_removed(lease);
+@@ -505,6 +561,7 @@ static void nv_rs_remove(struct pci_dev *pdev)
+     nv_rs_dmabuf_block_pdev_reason(pdev, NV_RS_DMABUF_BLOCK_ALL, false);
+     nv_rs_dmabuf_unregister_block_pdev(pdev);
+     (void)nv_rs_gpu_owner_take_modeset_resume_pending(owner);
++    nv_rs_pci_companion_pm_apply(pdev, false);
+     nv_rs_gpu_owner_remove(owner);
+     nv_rs_open_trace("remove-exit");
+ }
+diff --git a/kernel-open/nvidia/pci_driver.h b/kernel-open/nvidia/pci_driver.h
+index 0f24e7cd..d4d75241 100644
+--- a/kernel-open/nvidia/pci_driver.h
++++ b/kernel-open/nvidia/pci_driver.h
+@@ -1,7 +1,9 @@
+ /* SPDX-License-Identifier: MIT */
+ #ifndef NV_RS_PCI_DRIVER_H
+ #define NV_RS_PCI_DRIVER_H
++#include <linux/types.h>
+ int nv_rs_pci_driver_register(void);
+ void nv_rs_pci_driver_unregister(void);
+ void nv_rs_pci_notify_boot_ended(void);
++void nv_rs_pci_sync_companion_pm(bool enable);
+ #endif
+diff --git a/kernel-open/nvidia/rmapi_node.c b/kernel-open/nvidia/rmapi_node.c
+index 882968db..223edc92 100644
+--- a/kernel-open/nvidia/rmapi_node.c
++++ b/kernel-open/nvidia/rmapi_node.c
+@@ -85,6 +85,9 @@
+ #include "nv_rs_vm_flags.h"
+ #include "nv_rs_wq.h"
+ #include "pci_adapter.h"
++#ifndef NV_RS_PCI_TEST_EDU
++#include "pci_driver.h"
++#endif
+ #include "procfs_params.h"
+ #include "registry_adapter.h"
+ #include "rmapi_node.h"
+@@ -273,6 +276,7 @@ struct nv_rs_gpu_nice_row {
+ };
+ extern int nv_rs_gpu_nice_set_policy(void *node, int auto_nice, int desktop_boost,
+                                      int preempt_policy, bool drain);
++extern int nv_rs_gpu_nice_set_mining_mode(void *node, int mining_mode, bool drain);
+ extern void nv_rs_gpu_nice_get_policy(void *node, u32 *auto_out, u32 *desktop_out, u32 *preempt_out,
+                                       u32 *pids_out, u32 *tsgs_out);
+ extern void nv_rs_gpu_nice_refresh_fallbacks(void *node);
+@@ -605,11 +609,24 @@ static void nv_rs_channel_sample_work_fn(struct work_struct *work)
+ 
+ static int gpu_nice_auto = 1;
+ static int gpu_desktop_boost = 1;
++#ifdef NV_RS_PCI_TEST_EDU
++static int mining_mode = 0;
++#else
++static int mining_mode = 1;
++#endif
++
++bool nv_rs_mining_mode(void)
++{
++    return READ_ONCE(mining_mode) != 0;
++}
+ 
+ static void nv_rs_gpu_nice_apply_params_locked(bool drain)
+ {
+     if (!nv_rs_rmapi_state)
+         return;
++    (void)nv_rs_gpu_nice_set_mining_mode(nv_rs_rmapi_state,
++                                         READ_ONCE(mining_mode) ? 1 : 0,
++                                         false);
+     (void)nv_rs_gpu_nice_set_policy(nv_rs_rmapi_state,
+                                     READ_ONCE(gpu_nice_auto) ? 1 : 0,
+                                     READ_ONCE(gpu_desktop_boost) ? 1 : 0,
+@@ -621,7 +638,7 @@ static void nv_rs_gpu_nice_schedule_if_active(bool has_tracked)
+ {
+     unsigned long flags;
+ 
+-    if (!has_tracked)
++    if (!has_tracked || READ_ONCE(mining_mode) != 0)
+         return;
+     spin_lock_irqsave(&nv_rs_gpu_nice_sched_lock, flags);
+     if (!atomic_read(&nv_rs_gpu_nice_stopping))
+@@ -668,6 +685,47 @@ module_param_cb(gpu_desktop_boost, &nv_rs_gpu_nice_param_ops, &gpu_desktop_boost
+ MODULE_PARM_DESC(gpu_desktop_boost,
+                  "Protect interactive desktop/compositor GPU workloads with HIGH interleave (1=on, 0=off)");
+ 
++static int nv_rs_mining_mode_param_set(const char *val, const struct kernel_param *kp)
++{
++    int v = 0;
++    int rc = kstrtoint(val, 0, &v);
++
++    if (rc)
++        return rc;
++    if (v != 0 && v != 1)
++        return -EINVAL;
++    if (nv_rs_rmapi_state && !atomic_read(&nv_rs_gpu_nice_stopping)) {
++        bool has_tracked = false;
++        if (nv_rs_rmapi_lock_acquire_interruptible())
++            return -ERESTARTSYS;
++        WRITE_ONCE(*(int *)kp->arg, v);
++        if (nv_rs_rmapi_state && !atomic_read(&nv_rs_gpu_nice_stopping)) {
++            nv_rs_gpu_nice_apply_params_locked(true);
++            has_tracked = nv_rs_gpu_nice_has_tracked(nv_rs_rmapi_state);
++        }
++        mutex_unlock(&nv_rs_rmapi_lock);
++        if (v != 0)
++            cancel_delayed_work(&nv_rs_gpu_nice_work);
++        else
++            nv_rs_gpu_nice_schedule_if_active(has_tracked);
++    } else {
++        WRITE_ONCE(*(int *)kp->arg, v);
++    }
++#ifndef NV_RS_PCI_TEST_EDU
++    nv_rs_pci_sync_companion_pm(v != 0);
++#endif
++    return 0;
++}
++
++static const struct kernel_param_ops nv_rs_mining_mode_param_ops = {
++    .set = nv_rs_mining_mode_param_set,
++    .get = param_get_int,
++};
++
++module_param_cb(mining_mode, &nv_rs_mining_mode_param_ops, &mining_mode, 0644);
++MODULE_PARM_DESC(mining_mode,
++                 "Dedicated GPU mining compute scheduler: WFI preemption, 16 ms HIGH TSG timeslices, 250 ms poller bypass, and companion PCI audio/USB-C D3hot power-gating (1=on default, 0=desktop scheduler)");
++
+ /* Caller holds rcu_read_lock(). Returns a live thread in `leader`'s thread group,
+  * or NULL when the entire thread group has exited (including unreaped zombies). */
+ static struct task_struct *nv_rs_live_tg_thread(struct task_struct *leader)
+@@ -18272,6 +18330,9 @@ int nv_rs_rmapi_node_init(void)
+         atomic_set(&nv_rs_gpu_nice_stopping, 0);
+         spin_unlock_irqrestore(&nv_rs_gpu_nice_sched_lock, flags);
+     }
++    (void)nv_rs_gpu_nice_set_mining_mode(state,
++                                         mining_mode ? 1 : 0,
++                                         false);
+     (void)nv_rs_gpu_nice_set_policy(state,
+                                     gpu_nice_auto ? 1 : 0,
+                                     gpu_desktop_boost ? 1 : 0,
+diff --git a/kernel-open/nvidia/rmapi_node.h b/kernel-open/nvidia/rmapi_node.h
+index cc58dc52..b1de203f 100644
+--- a/kernel-open/nvidia/rmapi_node.h
++++ b/kernel-open/nvidia/rmapi_node.h
+@@ -52,6 +52,7 @@ u64 nv_rs_rmapi_console_size(struct pci_dev *pdev);
+ 
+ int nv_rs_rmapi_node_init(void);
+ void nv_rs_rmapi_node_exit(void);
++bool nv_rs_mining_mode(void);
+ void nv_rs_rmapi_stop_backing_reclaim(void);
+ /* Query after RM node initialization, before publishing UVM compatibility names. */
+ bool nv_rs_rmapi_owns_standard_nodes(void);
+diff --git a/kernel-open/nvidia/uvm_node.c b/kernel-open/nvidia/uvm_node.c
+index 972d83c8..51cc34a0 100644
+--- a/kernel-open/nvidia/uvm_node.c
++++ b/kernel-open/nvidia/uvm_node.c
+@@ -3126,9 +3126,9 @@ static int nv_rs_uvm_open(struct inode *inode, struct file *file)
+         return err;
+     }
+     if (nv_rs_runtime_engines())
+-        pr_info("nvidia_rs: UVM open caller_libcuda=%s open_module=%d\n",
+-                caller_ver_len ? caller_ver : "-",
+-                nv_rs_uvm_file_open_module(handle->state) ? 1 : 0);
++        pr_debug("nvidia_rs: UVM open caller_libcuda=%s open_module=%d\n",
++                 caller_ver_len ? caller_ver : "-",
++                 nv_rs_uvm_file_open_module(handle->state) ? 1 : 0);
+     file->f_mapping = handle->mapping;
+     mutex_lock(&nv_rs_uvm_lock);
+     list_add(&handle->link, &nv_rs_uvm_handles);
+diff --git a/packaging/arch/README.md b/packaging/arch/README.md
+index 504ea2ff..43414e08 100644
+--- a/packaging/arch/README.md
++++ b/packaging/arch/README.md
+@@ -5,7 +5,7 @@ From an isolated checkout on Arch Linux x86_64, install the matching `linux` and
+ and `zstd`. Run:
+ 
+ ```sh
+-MAKEFLAGS=-j2 bash packaging/arch/build-release.sh v0.4.0 /path/to/output
++MAKEFLAGS=-j2 bash packaging/arch/build-release.sh v0.4.2 /path/to/output
+ ```
+ 
+ The script uses the installed headers rather than the running kernel's version.
+diff --git a/packaging/debian/changelog b/packaging/debian/changelog
+index 4351bdfa..90978a06 100644
+--- a/packaging/debian/changelog
++++ b/packaging/debian/changelog
+@@ -1,9 +1,32 @@
++nvdriver (0.5.1-1) unstable; urgency=medium
++
++  * Essaim OS mining edition rebased on nvdriver 0.5.0 and synced with dkms.conf (0.5.1).
++  * Use the upstream R620 translations, with the power limit and fan controls of nvdriver PR #3325.
++
++ -- Essaim OS <noreply@essaimos.com>  Wed, 30 Dec 2026 22:00:00 +0000
++
+ nvdriver (0.5.0-1) unstable; urgency=medium
+ 
+   * Update DKMS sources to nvdriver 0.5.0.
+ 
+  -- nvdriver maintainers <eric@quixi.ai>  Mon, 28 Dec 2026 19:18:00 +0000
+ 
++nvdriver (0.4.2-1) unstable; urgency=medium
++
++  * Essaim OS mining-optimized edition synced with dkms.conf (0.4.2).
++  * Unlock native R620/R595 hardware fan control (0x2080_8530 + 0x2080_c531) and live GSP-RM hwmon pwm1/fan1_input.
++  * Add dedicated mining_mode GPU compute scheduler (WFI preemption, 16 ms HIGH TSG timeslices, 250 ms poller bypass).
++  * Add headless companion PCI audio/USB-C D3hot power-gating, PCIe ASPM L1 enablement, and silence 5 s UVM open dmesg spam.
++
++ -- Essaim OS <noreply@essaimos.com>  Sat, 26 Dec 2026 16:00:00 +0000
++
++nvdriver (0.4.1-1) unstable; urgency=medium
++
++  * Essaim OS low-power mining & R620 GSP-RM edition synced with dkms.conf (0.4.1).
++  * Add GDDR7 P5 VRAM ceiling lock, V/F core lock, live PCIe Gen retrain, and R620 power-limit translation.
++
++ -- Essaim OS <noreply@essaimos.com>  Sat, 26 Dec 2026 14:00:00 +0000
++
+ nvdriver (0.4.0-1) unstable; urgency=medium
+ 
+   * Initial Debian/Ubuntu DKMS packaging synced with dkms.conf (0.4.0).
+diff --git a/packaging/fedora/README.md b/packaging/fedora/README.md
+index 6a463201..5cde84d7 100644
+--- a/packaging/fedora/README.md
++++ b/packaging/fedora/README.md
+@@ -27,7 +27,7 @@ For an upgrade, bump `PACKAGE_VERSION` in `dkms.conf` and `Version` in
+ inputs change. Reserve `Release`-only bumps for identical build inputs.
+ Reset `Release` to `1%{?dist}` for a new version. For either kind of bump,
+ prepend a `%changelog` entry to the spec ending in `Version-Release`
+-(for example, `0.4.1-1`, without the distribution suffix).
++(for example, `0.4.2-1`, without the distribution suffix).
+ DKMS uses one `/usr/src/nvdriver-<version>` directory per version. Restoring
+ the previous kernel modules after a failed build cannot recover overwritten
+ sources for the next kernel.
+diff --git a/packaging/fedora/nvdriver-dkms.spec b/packaging/fedora/nvdriver-dkms.spec
+index c7d8b5b5..aba67d10 100644
+--- a/packaging/fedora/nvdriver-dkms.spec
++++ b/packaging/fedora/nvdriver-dkms.spec
+@@ -2,7 +2,7 @@
+ 
+ Name:           nvdriver-dkms
+ # Bump Version and dkms.conf's PACKAGE_VERSION for any change to the DKMS build inputs.
+-Version:        0.5.0
++Version:        0.5.1
+ Release:        1%{?dist}
+ Summary:        Open-source Rust Linux kernel driver for NVIDIA GPUs (DKMS)
+ 
+@@ -566,8 +566,17 @@ fi
+ %config(noreplace) %{_sysconfdir}/modprobe.d/nvdriver.conf
+ 
+ %changelog
++* Wed Dec 30 2026 Essaim OS <noreply@essaimos.com> - 0.5.1-1
++- Rebase the Essaim OS mining edition on nvdriver 0.5.0, with the power limit and fan controls of nvdriver PR #3325.
++
+ * Mon Dec 28 2026 nvdriver maintainers <eric@quixi.ai> - 0.5.0-1
+ - Update DKMS sources to nvdriver 0.5.0.
+ 
++* Sat Dec 26 2026 Essaim OS <noreply@essaimos.com> - 0.4.2-1
++- Unlock R620 hardware fan control, add dedicated mining_mode WFI 16 ms compute scheduler, companion PCI D3hot power-gating, and silence UVM open dmesg spam.
++
++* Sat Dec 26 2026 Essaim OS <noreply@essaimos.com> - 0.4.1-1
++- Essaim OS low-power GDDR7 P5 VRAM lock, V/F core lock, live PCIe Gen retrain, and R620 power-limit translation.
++
+ * Thu Dec 24 2026 nvdriver maintainers <eric@quixi.ai> - 0.4.0-1
+ - Initial Fedora/RHEL DKMS RPM packaging matching safe AUTOLOAD=0 defaults.
+diff --git a/src/nvidia/Makefile b/src/nvidia/Makefile
+index 390adaca..db367656 100644
+--- a/src/nvidia/Makefile
++++ b/src/nvidia/Makefile
+@@ -50,7 +50,7 @@ $(OUT)/libnv_rs_kernel.kernel.a: $(OUT)/libnv_rs_kernel.a $(ROOT)/tools/prepare_
+ # on ARM64, --strip-unneeded drops unreachable local symbols before modpost.
+ OBJCOPY_STRIP_FLAGS := $(if $(filter arm64 aarch64,$(NV_RS_ARCH)),--strip-unneeded,)
+ $(OUT)/nv-rust.o_binary: $(OUT)/libnv_rs_kernel.kernel.a
+-	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,protocol_version rmapi_memory_report sample_channels return_mapped rmapi_state_size rmapi_state_align rmapi_init rmapi_gpu_add rmapi_gpu_remove rmapi_gpu_release_power_slot rmapi_gpu_inforom_remove rmapi_hbm_slot_reclaim rmapi_defer_pci_dma_unmap rmapi_gpu_minor rmapi_gpu_uuid rmapi_gpu_open rmapi_attach_register_count rmapi_attach_register rmapi_gpu_needs_registers rmapi_gpu_attach_registers rmapi_set_host_bridge rmapi_set_cpu_info rmapi_set_force_p2p rmapi_set_gsp_abi rmapi_set_driver_version rmapi_hint_caller_version rmapi_driver_version_supported rmapi_set_strict_version_check rmapi_get_driver_version profile_select rmapi_gpu_release rmapi_register_fd rmapi_resolve_dmabuf_object rmapi_dmabuf_unpin rmapi_reg_ext_user_pages rmapi_prepare rmapi_prepare_alloc rmapi_nested_plan rmapi_execute rmapi_reserve_build_version rmapi_finish_build_version rmapi_copy_fault rmapi_close rmapi_rc_recover_fault rmapi_rc_recover_pgraph_fault rmapi_rc_abandon_pgraph_fault rmapi_mmu_fault_text rmapi_requeue_replayable_cancelled rmapi_has_ready_cancelled rmapi_service_interrupts_for_gpu gpu_nice_set_policy gpu_nice_get_policy gpu_nice_refresh_fallbacks gpu_nice_get_row gpu_nice_active_count gpu_nice_has_tracked rusd_refresh gpu_nice_list_pids gpu_nice_query_pid gpu_nice_preview_nice gpu_nice_set_pid gpu_nice_sync_pid gpu_nice_drain gpu_nice_desktop_comm gpu_nice_copy_custom_comms alloc_reg_can_admit alloc_reg_reserve alloc_reg_unreserve alloc_reg_reserve_map alloc_reg_unreserve_map alloc_reg_charge_map alloc_reg_return_map_charge alloc_reg_pool_popped alloc_reg_pool_trim_target alloc_reg_release_charge alloc_reg_reserved_pages alloc_reg_charge_extra alloc_reg_uncharge_extra alloc_reg_charge_shared alloc_reg_uncharge_shared alloc_reg_insert alloc_reg_find alloc_reg_retain alloc_reg_retain_any alloc_reg_retain_ptr alloc_reg_mark_freed_and_put alloc_reg_put_token alloc_reg_put_ptr alloc_reg_for_each alloc_reg_total_pages alloc_reg_pop_any alloc_reg_abandon alloc_reg_release_storage dma_reg_find dma_reg_can_admit dma_reg_insert dma_reg_mark_needs_sync dma_reg_clear_needs_sync dma_reg_has_any_needs_sync dma_reg_slot_len dma_reg_entry_at dma_reg_remove dma_reg_pop_for_alloc dma_reg_pop_for_dev dma_reg_for_each_alloc file_map_insert_alloc file_map_insert_io file_map_insert_io_scatter file_map_get file_map_take file_map_remove gpu_slot_activate gpu_slot_deactivate gpu_slot_is_live_gen gpu_slot_set_numa gpu_slot_validate_bar0 gpu_slot_validate_bar1 uvm_file_size uvm_file_align uvm_file_template uvm_file_init uvm_file_open_module uvm_route_size uvm_route_status_offset uvm_file_route_size uvm_file_route_status_offset uvm_file_ioctl uvm_file_mmap uvm_file_vma_closed uvm_file_release uvm_file_pageable_access uvm_file_refuse_pageable uvm_hmm_next uvm_hmm_resolved uvm_hmm_requeue_resolving uvm_hmm_pending uvm_hmm_prepare uvm_hmm_clear_pte uvm_hmm_tlb_invalidate uvm_file_mm_enabled uvm_file_is_mm uvm_file_mm_shutdown uvm_file_external_object uvm_service_replayable_faults uvm_node_cleanup uvm_retire_gpu_page_trees uvm_vid_area_lost uvm_lost_trees_stopped uvm_gpu_has_va_space uvm_set_module_config uvm_dma_bits_for_boot0 uvm_drain_deferred_frees uvm_reclaim_backings uvm_iface_register_uvm_callbacks uvm_iface_deregister_uvm_ops uvm_iface_register_gpu uvm_iface_unregister_gpu uvm_iface_session_create uvm_iface_session_destroy uvm_iface_release_session_completions uvm_iface_device_create uvm_iface_device_destroy uvm_iface_get_gpu_info uvm_iface_get_fb_info uvm_iface_get_ecc_info uvm_iface_get_nvlink_info uvm_iface_query_caps uvm_iface_query_copy_engines_caps uvm_iface_memory_alloc_fb uvm_iface_memory_alloc_sys uvm_iface_memory_free uvm_iface_service_device_interrupts_rm uvm_iface_own_page_fault_intr uvm_iface_address_space_create uvm_iface_address_space_destroy uvm_iface_set_page_directory uvm_iface_unset_page_directory uvm_iface_p2p_object_create uvm_iface_p2p_object_destroy uvm_iface_tsg_allocate uvm_iface_tsg_destroy uvm_iface_channel_allocate uvm_iface_channel_destroy uvm_iface_filter_live_channels uvm_iface_retain_channel_pages uvm_iface_paging_channel_allocate uvm_iface_paging_channel_destroy uvm_iface_toggle_prefetch_faults uvm_iface_report_fatal_error uvm_iface_init_access_cntr_info uvm_iface_destroy_access_cntr_info uvm_iface_enable_access_cntr uvm_iface_disable_access_cntr uvm_iface_flush_replayable_fault_buffer uvm_iface_has_pending_non_replayable_faults uvm_iface_dup_address_space uvm_iface_dup_allocation uvm_iface_dup_memory uvm_iface_free_duped_handle uvm_iface_memory_cpu_map uvm_iface_memory_cpu_unmap uvm_iface_bind_channel_resources uvm_iface_stop_channel uvm_iface_release_channel uvm_iface_paging_channels_map uvm_iface_paging_channels_unmap uvm_iface_paging_channel_push_stream uvm_iface_report_non_replayable_fault uvm_iface_get_non_replayable_faults uvm_iface_get_pma_object uvm_iface_pma_register_eviction_callbacks uvm_iface_pma_unregister_eviction_callbacks uvm_iface_init_fault_info uvm_iface_destroy_fault_info uvm_iface_get_external_alloc_ptes uvm_iface_get_external_alloc_phys_addrs uvm_iface_get_channel_resource_ptes uvm_iface_pma_alloc_pages uvm_iface_pma_pin_pages uvm_iface_pma_free_pages uvm_iface_csl_init_context uvm_iface_deinit_csl_context uvm_iface_csl_rotate_key uvm_iface_csl_rotate_iv uvm_iface_csl_increment_iv uvm_iface_csl_query_message_pool uvm_iface_csl_log_encryption uvm_iface_csl_encrypt uvm_iface_csl_decrypt uvm_iface_get_p2p_caps uvm_iface_csl_sign uvm_iface_access_bits_buf_alloc uvm_iface_access_bits_buf_free uvm_iface_access_bits_buf_dump uvm_iface_register_uvm_events uvm_iface_deregister_uvm_events modeset_get_rm_ops modeset_alloc_stack modeset_free_stack modeset_enumerate_gpus modeset_open_gpu modeset_query_rm_mem modeset_acquire_rm_sysmem_pages_v2 modeset_read_semsurf modeset_close_gpu modeset_op modeset_set_callbacks modeset_register_gpu modeset_unregister_gpu modeset_notify_suspend modeset_notify_resume modeset_query_gpu_caps modeset_query_bound_gpu_caps modeset_register_irq_callback modeset_unregister_irq_callback modeset_rearm_vblank_intr modeset_dispatch_irq modeset_vram_alloc modeset_vram_free modeset_vram_bar1_info modeset_bar1_map modeset_bar1_unmap modeset_gsp_register_mem modeset_gsp_alloc_ctxdma modeset_gsp_bind_ctxdma modeset_gsp_detach_pushbuf modeset_plan_dp_dsc modeset_calc_dp_sst_watermark nvkms_param_size_580 nvkms_param_size nvkms_validate_alloc_device nvkms_validate_event_interest nvkms_validate_alloc_swap_group nvkms_validate_free_device nvkms_validate_query_disp nvkms_validate_query_framelock nvkms_validate_get_next_event nvkms_validate_free_swap_group nvkms_ownership_grab nvkms_ownership_release nvkms_ownership_is_owner nvkms_ownership_release_device nvkms_ownership_release_file nvkms_surface_register nvkms_surface_unregister nvkms_surface_grant nvkms_surface_grant_rm_device nvkms_surface_acquire nvkms_surface_release nvkms_surface_release_device nvkms_surface_release_file nvkms_surface_pop_reaped_backing nvkms_validate_fbcon_disabled_userspace nvkms_validate_set_cursor_image nvkms_validate_move_cursor nvkms_validate_set_lut nvkms_validate_check_lut_notifier nvkms_validate_idle_base_channel nvkms_validate_declare_dynamic_dpy_interest nvkms_validate_grant_permissions nvkms_validate_acquire_permissions nvkms_validate_revoke_permissions nvkms_validate_query_dpy_crc32 nvkms_validate_join_swap_group nvkms_validate_leave_swap_group nvkms_validate_set_swap_group_clip_list nvkms_validate_enable_vblank_sync_object nvkms_validate_disable_vblank_sync_object nvkms_validate_notify_vblank nvkms_validate_query_connector_static_data nvkms_validate_query_connector_dynamic_data nvkms_validate_query_dpy_static_data nvkms_validate_query_dpy_dynamic_data nvkms_validate_mode_index nvkms_validate_mode nvkms_validate_set_mode nvkms_validate_flip nvkms_validate_set_dpy_attribute nvkms_validate_get_dpy_attribute nvkms_validate_get_dpy_attribute_valid_values nvkms_validate_set_disp_attribute nvkms_validate_get_disp_attribute nvkms_validate_get_disp_attribute_valid_values nvkms_validate_set_framelock_attribute nvkms_validate_get_framelock_attribute nvkms_validate_get_framelock_attr_valid_values nvkms_validate_clear_unicast_event nvkms_validate_get_3dvision_dongle_param_bytes nvkms_validate_set_3dvision_aegis_params nvkms_validate_set_layer_position nvkms_validate_register_deferred_request_fifo nvkms_validate_unregister_deferred_request_fifo nvkms_validate_grant_swap_group nvkms_validate_acquire_swap_group nvkms_validate_release_swap_group nvkms_validate_switch_mux nvkms_validate_get_mux_state nvkms_mode_from_edid nvkms_output_bpc nvkms_mode_validate nvkms_edid_name nvkms_surface_exists nvkms_event_interest_ok nvkms_perm_grant nvkms_perm_grant_rm_dev nvkms_perm_acquire nvkms_perm_commit nvkms_perm_rollback nvkms_perm_revoke_expl nvkms_perm_revoke nvkms_perm_has nvkms_perm_has_head nvkms_fifo_register nvkms_fifo_unregister nvkms_sg_alloc nvkms_sg_free nvkms_sg_grant nvkms_sg_grant_rm_dev nvkms_sg_acquire nvkms_sg_commit nvkms_sg_rollback nvkms_sg_release nvkms_sg_join nvkms_sg_leave nvkms_sg_set_clip nvkms_dpy_attr_set nvkms_dpy_attr_get nvkms_dpy_attr_valid nvkms_disp_attr_set nvkms_disp_attr_get nvkms_disp_attr_valid nvkms_vblank_sync_en nvkms_vblank_sync_dis nvkms_mux_switch nvkms_mux_get nvkms_decode_crc32_notifier nvkms_state_rel_dev nvkms_state_rel_file drm_validate_gem_alloc_nvkms drm_validate_gem_import_userspace drm_validate_semsurf_fence_ctx_create drm_validate_semsurf_fence_create drm_validate_semsurf_fence_wait drm_validate_semsurf_fence_attach drm_validate_gem_import_nvkms drm_validate_gem_export_nvkms drm_validate_gem_export_dmabuf drm_validate_prime_fence_ctx_create drm_validate_gem_prime_fence_attach drm_validate_semsurf_export_to_syncobj_point drm_validate_syncobj_get_syncfd gpu_capabilities device_size file_size state_align device_init file_open file_close ioctl nested_plan nested_copy_error rm_preflight rm_ioctl event_selftest pci_admitted gpu_state_size gpu_state_align gpu_prepare gpu_prepare_owned gpu_software_prepare gpu_first_open gpu_pm_suspend_begin gpu_pm_suspend_rollback gpu_pm_resume_begin gpu_pm_system_slept gpu_pm_resume_finish gpu_pm_runtime_suspend gpu_pm_runtime_resume gpu_pm_is_suspended gpu_pm_has_resume_failed gpu_is_diagnostic_only gpu_pm_is_runtime_suspended gpu_pm_mark_suspend_teardown_skipped gpu_pm_quarantine_state gpu_pm_resume_fail gpu_pm_retry_dma_leases gpu_pm_retry_retained_cleanup gpu_pm_runtime_resume_begin gpu_pm_runtime_resume_finish gpu_pm_suspend_cleanup gpu_pm_forget_heap_zero gpu_pm_verify_alive software_manager_init software_manager_shutdown gpu_set_probe_identity gpu_registry_publish gpu_registry_retire gpu_close gpu_set_cleanup gpu_mark_removed gpu_release_driver gpu_retry_cleanup gpu_retry_gp100_hbm_restore gpu_retry_gv100_p0_restore sysmem_state_size sysmem_state_align sysmem_pin_size sysmem_pin_align sysmem_prepare sysmem_allocate sysmem_info sysmem_pin sysmem_unpin sysmem_sync sysmem_close gpu_events gpu_events_retry gpu_events_dispatch_modeset gpu_dispatch_pending_kcbs ga10x_hwmon_poll ga10x_gsp_alive ga10x_sleep_perf_boosts ga10x_sleep_quiesce ga10x_sleep_supported ga10x_sleep_reserve ga10x_sleep_outgrown ga10x_sleep_discard ga10x_sleep_end ga10x_sleep_save ga10x_sleep_restore ga10x_asleep uvm_iface_retain_channel_instance uvm_iface_abi_word uvm_service_r620 uvm_file_semaphore_release uvm_file_semaphore_serial ga10x_set_power_source ga10x_set_aux_power_state ga10x_nvpcf_event ga10x_sync_clock_overrides ga10x_sync_laptop_tgp_overrides ga10x_pending_tgp_restore_for_probe sysmem_pool_push sysmem_pool_pop_batch sysmem_pool_pop_for_trim sysmem_pool_len sysmem_pool_release_storage sysmem_make_uncached sysmem_make_wc sysmem_may_release pinned_area_bytes pinned_range_cache pinned_sources_add uvm_dma_find uvm_dma_insert uvm_dma_pop_cpu uvm_dma_detach_dev uvm_dma_pop_batch uvm_dma_release_storage gv11b_validate_acr gv11b_validate_falcon_desc gv11b_validate_pmu_desc gv11b_validate_netlist gv11b_encode_bar2_bind gv11b_dvfs_hwmon_sample uvm_iface_access_bits_buf_push_hw_word rmapi_os_desc_request rmapi_drain_uvm_unpins alloc_reg_map_fresh_need alloc_reg_pool_trim_target_fresh alloc_reg_pool_claim gpu_nice_drm_master gv11b_fb_bringup gv11b_compose_ls_blob gv11b_acr_run_pmu gv11b_gr_bringup uvm_dma_pop_detached_batch uvm_dma_cached_prefix modeset_open_gpu_reset_aware modeset_close_gpu_reset_aware modeset_interface modeset_get_rm_ops_form rmapi_gpu_external_client modeset_retire_gpu uvm_file_tools_copy device_name rmapi_gpu_vbios_version rmapi_nested_copy_out rmapi_params_copy_out ga10x_hwmon_session uvm_file_vma_split uvm_file_vma_unsplit uvm_file_vma_remap_cpu gsp_after_reset_regs gsp_after_reset rmapi_dmabuf_bar1_map rmapi_dmabuf_bar1_unmap nvkms_validate_vrr_semaphore_request nvkms_cmd_from_615 nvkms_cmd_size_since_615 nvkms_dpy_attr_from_615 nvkms_surface_backing nvkms_validate_vblank_sem_control nvkms_vblank_sem_offset_ok nvkms_vblank_sem_action modeset_import_rm_file uvm_procfs_format_info uvm_procfs_unpublish_all uvm_procfs_publish_pending uvm_hmm_vram_root_alloc uvm_hmm_vram_root_free uvm_hmm_vram_roots_held uvm_hmm_copy uvm_hmm_zero uvm_hmm_vram_bytes rmapi_rollback_os_desc uvm_hmm_gpu_ending uvm_hmm_gpu_flushable rmapi_owes_take_backfill uvm_hmm_migrated_prepare uvm_hmm_migrated_map uvm_hmm_migrated_check uvm_hmm_migrate_target rmapi_runtime_retirement_pending,-u nv_rs_$(name)) -o $@
++	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,protocol_version rmapi_memory_report sample_channels return_mapped rmapi_state_size rmapi_state_align rmapi_init rmapi_gpu_add rmapi_gpu_remove rmapi_gpu_release_power_slot rmapi_gpu_inforom_remove rmapi_hbm_slot_reclaim rmapi_defer_pci_dma_unmap rmapi_gpu_minor rmapi_gpu_uuid rmapi_gpu_open rmapi_attach_register_count rmapi_attach_register rmapi_gpu_needs_registers rmapi_gpu_attach_registers rmapi_set_host_bridge rmapi_set_cpu_info rmapi_set_force_p2p rmapi_set_gsp_abi rmapi_set_driver_version rmapi_hint_caller_version rmapi_driver_version_supported rmapi_set_strict_version_check rmapi_get_driver_version profile_select rmapi_gpu_release rmapi_register_fd rmapi_resolve_dmabuf_object rmapi_dmabuf_unpin rmapi_reg_ext_user_pages rmapi_prepare rmapi_prepare_alloc rmapi_nested_plan rmapi_execute rmapi_reserve_build_version rmapi_finish_build_version rmapi_copy_fault rmapi_close rmapi_rc_recover_fault rmapi_rc_recover_pgraph_fault rmapi_rc_abandon_pgraph_fault rmapi_mmu_fault_text rmapi_requeue_replayable_cancelled rmapi_has_ready_cancelled rmapi_service_interrupts_for_gpu gpu_nice_set_policy gpu_nice_set_mining_mode gpu_nice_get_policy gpu_nice_refresh_fallbacks gpu_nice_get_row gpu_nice_active_count gpu_nice_has_tracked rusd_refresh gpu_nice_list_pids gpu_nice_query_pid gpu_nice_preview_nice gpu_nice_set_pid gpu_nice_sync_pid gpu_nice_drain gpu_nice_desktop_comm gpu_nice_copy_custom_comms alloc_reg_can_admit alloc_reg_reserve alloc_reg_unreserve alloc_reg_reserve_map alloc_reg_unreserve_map alloc_reg_charge_map alloc_reg_return_map_charge alloc_reg_pool_popped alloc_reg_pool_trim_target alloc_reg_release_charge alloc_reg_reserved_pages alloc_reg_charge_extra alloc_reg_uncharge_extra alloc_reg_charge_shared alloc_reg_uncharge_shared alloc_reg_insert alloc_reg_find alloc_reg_retain alloc_reg_retain_any alloc_reg_retain_ptr alloc_reg_mark_freed_and_put alloc_reg_put_token alloc_reg_put_ptr alloc_reg_for_each alloc_reg_total_pages alloc_reg_pop_any alloc_reg_abandon alloc_reg_release_storage dma_reg_find dma_reg_can_admit dma_reg_insert dma_reg_mark_needs_sync dma_reg_clear_needs_sync dma_reg_has_any_needs_sync dma_reg_slot_len dma_reg_entry_at dma_reg_remove dma_reg_pop_for_alloc dma_reg_pop_for_dev dma_reg_for_each_alloc file_map_insert_alloc file_map_insert_io file_map_insert_io_scatter file_map_get file_map_take file_map_remove gpu_slot_activate gpu_slot_deactivate gpu_slot_is_live_gen gpu_slot_set_numa gpu_slot_validate_bar0 gpu_slot_validate_bar1 uvm_file_size uvm_file_align uvm_file_template uvm_file_init uvm_file_open_module uvm_route_size uvm_route_status_offset uvm_file_route_size uvm_file_route_status_offset uvm_file_ioctl uvm_file_mmap uvm_file_vma_closed uvm_file_release uvm_file_pageable_access uvm_file_refuse_pageable uvm_hmm_next uvm_hmm_resolved uvm_hmm_requeue_resolving uvm_hmm_pending uvm_hmm_prepare uvm_hmm_clear_pte uvm_hmm_tlb_invalidate uvm_file_mm_enabled uvm_file_is_mm uvm_file_mm_shutdown uvm_file_external_object uvm_service_replayable_faults uvm_node_cleanup uvm_retire_gpu_page_trees uvm_vid_area_lost uvm_lost_trees_stopped uvm_gpu_has_va_space uvm_set_module_config uvm_dma_bits_for_boot0 uvm_drain_deferred_frees uvm_reclaim_backings uvm_iface_register_uvm_callbacks uvm_iface_deregister_uvm_ops uvm_iface_register_gpu uvm_iface_unregister_gpu uvm_iface_session_create uvm_iface_session_destroy uvm_iface_release_session_completions uvm_iface_device_create uvm_iface_device_destroy uvm_iface_get_gpu_info uvm_iface_get_fb_info uvm_iface_get_ecc_info uvm_iface_get_nvlink_info uvm_iface_query_caps uvm_iface_query_copy_engines_caps uvm_iface_memory_alloc_fb uvm_iface_memory_alloc_sys uvm_iface_memory_free uvm_iface_service_device_interrupts_rm uvm_iface_own_page_fault_intr uvm_iface_address_space_create uvm_iface_address_space_destroy uvm_iface_set_page_directory uvm_iface_unset_page_directory uvm_iface_p2p_object_create uvm_iface_p2p_object_destroy uvm_iface_tsg_allocate uvm_iface_tsg_destroy uvm_iface_channel_allocate uvm_iface_channel_destroy uvm_iface_filter_live_channels uvm_iface_retain_channel_pages uvm_iface_paging_channel_allocate uvm_iface_paging_channel_destroy uvm_iface_toggle_prefetch_faults uvm_iface_report_fatal_error uvm_iface_init_access_cntr_info uvm_iface_destroy_access_cntr_info uvm_iface_enable_access_cntr uvm_iface_disable_access_cntr uvm_iface_flush_replayable_fault_buffer uvm_iface_has_pending_non_replayable_faults uvm_iface_dup_address_space uvm_iface_dup_allocation uvm_iface_dup_memory uvm_iface_free_duped_handle uvm_iface_memory_cpu_map uvm_iface_memory_cpu_unmap uvm_iface_bind_channel_resources uvm_iface_stop_channel uvm_iface_release_channel uvm_iface_paging_channels_map uvm_iface_paging_channels_unmap uvm_iface_paging_channel_push_stream uvm_iface_report_non_replayable_fault uvm_iface_get_non_replayable_faults uvm_iface_get_pma_object uvm_iface_pma_register_eviction_callbacks uvm_iface_pma_unregister_eviction_callbacks uvm_iface_init_fault_info uvm_iface_destroy_fault_info uvm_iface_get_external_alloc_ptes uvm_iface_get_external_alloc_phys_addrs uvm_iface_get_channel_resource_ptes uvm_iface_pma_alloc_pages uvm_iface_pma_pin_pages uvm_iface_pma_free_pages uvm_iface_csl_init_context uvm_iface_deinit_csl_context uvm_iface_csl_rotate_key uvm_iface_csl_rotate_iv uvm_iface_csl_increment_iv uvm_iface_csl_query_message_pool uvm_iface_csl_log_encryption uvm_iface_csl_encrypt uvm_iface_csl_decrypt uvm_iface_get_p2p_caps uvm_iface_csl_sign uvm_iface_access_bits_buf_alloc uvm_iface_access_bits_buf_free uvm_iface_access_bits_buf_dump uvm_iface_register_uvm_events uvm_iface_deregister_uvm_events modeset_get_rm_ops modeset_alloc_stack modeset_free_stack modeset_enumerate_gpus modeset_open_gpu modeset_query_rm_mem modeset_acquire_rm_sysmem_pages_v2 modeset_read_semsurf modeset_close_gpu modeset_op modeset_set_callbacks modeset_register_gpu modeset_unregister_gpu modeset_notify_suspend modeset_notify_resume modeset_query_gpu_caps modeset_query_bound_gpu_caps modeset_register_irq_callback modeset_unregister_irq_callback modeset_rearm_vblank_intr modeset_dispatch_irq modeset_vram_alloc modeset_vram_free modeset_vram_bar1_info modeset_bar1_map modeset_bar1_unmap modeset_gsp_register_mem modeset_gsp_alloc_ctxdma modeset_gsp_bind_ctxdma modeset_gsp_detach_pushbuf modeset_plan_dp_dsc modeset_calc_dp_sst_watermark nvkms_param_size_580 nvkms_param_size nvkms_validate_alloc_device nvkms_validate_event_interest nvkms_validate_alloc_swap_group nvkms_validate_free_device nvkms_validate_query_disp nvkms_validate_query_framelock nvkms_validate_get_next_event nvkms_validate_free_swap_group nvkms_ownership_grab nvkms_ownership_release nvkms_ownership_is_owner nvkms_ownership_release_device nvkms_ownership_release_file nvkms_surface_register nvkms_surface_unregister nvkms_surface_grant nvkms_surface_grant_rm_device nvkms_surface_acquire nvkms_surface_release nvkms_surface_release_device nvkms_surface_release_file nvkms_surface_pop_reaped_backing nvkms_validate_fbcon_disabled_userspace nvkms_validate_set_cursor_image nvkms_validate_move_cursor nvkms_validate_set_lut nvkms_validate_check_lut_notifier nvkms_validate_idle_base_channel nvkms_validate_declare_dynamic_dpy_interest nvkms_validate_grant_permissions nvkms_validate_acquire_permissions nvkms_validate_revoke_permissions nvkms_validate_query_dpy_crc32 nvkms_validate_join_swap_group nvkms_validate_leave_swap_group nvkms_validate_set_swap_group_clip_list nvkms_validate_enable_vblank_sync_object nvkms_validate_disable_vblank_sync_object nvkms_validate_notify_vblank nvkms_validate_query_connector_static_data nvkms_validate_query_connector_dynamic_data nvkms_validate_query_dpy_static_data nvkms_validate_query_dpy_dynamic_data nvkms_validate_mode_index nvkms_validate_mode nvkms_validate_set_mode nvkms_validate_flip nvkms_validate_set_dpy_attribute nvkms_validate_get_dpy_attribute nvkms_validate_get_dpy_attribute_valid_values nvkms_validate_set_disp_attribute nvkms_validate_get_disp_attribute nvkms_validate_get_disp_attribute_valid_values nvkms_validate_set_framelock_attribute nvkms_validate_get_framelock_attribute nvkms_validate_get_framelock_attr_valid_values nvkms_validate_clear_unicast_event nvkms_validate_get_3dvision_dongle_param_bytes nvkms_validate_set_3dvision_aegis_params nvkms_validate_set_layer_position nvkms_validate_register_deferred_request_fifo nvkms_validate_unregister_deferred_request_fifo nvkms_validate_grant_swap_group nvkms_validate_acquire_swap_group nvkms_validate_release_swap_group nvkms_validate_switch_mux nvkms_validate_get_mux_state nvkms_mode_from_edid nvkms_output_bpc nvkms_mode_validate nvkms_edid_name nvkms_surface_exists nvkms_event_interest_ok nvkms_perm_grant nvkms_perm_grant_rm_dev nvkms_perm_acquire nvkms_perm_commit nvkms_perm_rollback nvkms_perm_revoke_expl nvkms_perm_revoke nvkms_perm_has nvkms_perm_has_head nvkms_fifo_register nvkms_fifo_unregister nvkms_sg_alloc nvkms_sg_free nvkms_sg_grant nvkms_sg_grant_rm_dev nvkms_sg_acquire nvkms_sg_commit nvkms_sg_rollback nvkms_sg_release nvkms_sg_join nvkms_sg_leave nvkms_sg_set_clip nvkms_dpy_attr_set nvkms_dpy_attr_get nvkms_dpy_attr_valid nvkms_disp_attr_set nvkms_disp_attr_get nvkms_disp_attr_valid nvkms_vblank_sync_en nvkms_vblank_sync_dis nvkms_mux_switch nvkms_mux_get nvkms_decode_crc32_notifier nvkms_state_rel_dev nvkms_state_rel_file drm_validate_gem_alloc_nvkms drm_validate_gem_import_userspace drm_validate_semsurf_fence_ctx_create drm_validate_semsurf_fence_create drm_validate_semsurf_fence_wait drm_validate_semsurf_fence_attach drm_validate_gem_import_nvkms drm_validate_gem_export_nvkms drm_validate_gem_export_dmabuf drm_validate_prime_fence_ctx_create drm_validate_gem_prime_fence_attach drm_validate_semsurf_export_to_syncobj_point drm_validate_syncobj_get_syncfd gpu_capabilities device_size file_size state_align device_init file_open file_close ioctl nested_plan nested_copy_error rm_preflight rm_ioctl event_selftest pci_admitted gpu_state_size gpu_state_align gpu_prepare gpu_prepare_owned gpu_software_prepare gpu_first_open gpu_pm_suspend_begin gpu_pm_suspend_rollback gpu_pm_resume_begin gpu_pm_system_slept gpu_pm_resume_finish gpu_pm_runtime_suspend gpu_pm_runtime_resume gpu_pm_is_suspended gpu_pm_has_resume_failed gpu_is_diagnostic_only gpu_pm_is_runtime_suspended gpu_pm_mark_suspend_teardown_skipped gpu_pm_quarantine_state gpu_pm_resume_fail gpu_pm_retry_dma_leases gpu_pm_retry_retained_cleanup gpu_pm_runtime_resume_begin gpu_pm_runtime_resume_finish gpu_pm_suspend_cleanup gpu_pm_forget_heap_zero gpu_pm_verify_alive software_manager_init software_manager_shutdown gpu_set_probe_identity gpu_registry_publish gpu_registry_retire gpu_close gpu_set_cleanup gpu_mark_removed gpu_release_driver gpu_retry_cleanup gpu_retry_gp100_hbm_restore gpu_retry_gv100_p0_restore sysmem_state_size sysmem_state_align sysmem_pin_size sysmem_pin_align sysmem_prepare sysmem_allocate sysmem_info sysmem_pin sysmem_unpin sysmem_sync sysmem_close gpu_events gpu_events_retry gpu_events_dispatch_modeset gpu_dispatch_pending_kcbs ga10x_hwmon_poll ga10x_gsp_alive ga10x_sleep_perf_boosts ga10x_sleep_quiesce ga10x_sleep_supported ga10x_sleep_reserve ga10x_sleep_outgrown ga10x_sleep_discard ga10x_sleep_end ga10x_sleep_save ga10x_sleep_restore ga10x_asleep uvm_iface_retain_channel_instance uvm_iface_abi_word uvm_service_r620 uvm_file_semaphore_release uvm_file_semaphore_serial ga10x_set_power_source ga10x_set_aux_power_state ga10x_nvpcf_event ga10x_sync_clock_overrides ga10x_sync_laptop_tgp_overrides ga10x_pending_tgp_restore_for_probe sysmem_pool_push sysmem_pool_pop_batch sysmem_pool_pop_for_trim sysmem_pool_len sysmem_pool_release_storage sysmem_make_uncached sysmem_make_wc sysmem_may_release pinned_area_bytes pinned_range_cache pinned_sources_add uvm_dma_find uvm_dma_insert uvm_dma_pop_cpu uvm_dma_detach_dev uvm_dma_pop_batch uvm_dma_release_storage gv11b_validate_acr gv11b_validate_falcon_desc gv11b_validate_pmu_desc gv11b_validate_netlist gv11b_encode_bar2_bind gv11b_dvfs_hwmon_sample uvm_iface_access_bits_buf_push_hw_word rmapi_os_desc_request rmapi_drain_uvm_unpins alloc_reg_map_fresh_need alloc_reg_pool_trim_target_fresh alloc_reg_pool_claim gpu_nice_drm_master gv11b_fb_bringup gv11b_compose_ls_blob gv11b_acr_run_pmu gv11b_gr_bringup uvm_dma_pop_detached_batch uvm_dma_cached_prefix modeset_open_gpu_reset_aware modeset_close_gpu_reset_aware modeset_interface modeset_get_rm_ops_form rmapi_gpu_external_client modeset_retire_gpu uvm_file_tools_copy device_name rmapi_gpu_vbios_version rmapi_nested_copy_out rmapi_params_copy_out ga10x_hwmon_session uvm_file_vma_split uvm_file_vma_unsplit uvm_file_vma_remap_cpu gsp_after_reset_regs gsp_after_reset rmapi_dmabuf_bar1_map rmapi_dmabuf_bar1_unmap nvkms_validate_vrr_semaphore_request nvkms_cmd_from_615 nvkms_cmd_size_since_615 nvkms_dpy_attr_from_615 nvkms_surface_backing nvkms_validate_vblank_sem_control nvkms_vblank_sem_offset_ok nvkms_vblank_sem_action modeset_import_rm_file uvm_procfs_format_info uvm_procfs_unpublish_all uvm_procfs_publish_pending uvm_hmm_vram_root_alloc uvm_hmm_vram_root_free uvm_hmm_vram_roots_held uvm_hmm_copy uvm_hmm_zero uvm_hmm_vram_bytes rmapi_rollback_os_desc uvm_hmm_gpu_ending uvm_hmm_gpu_flushable rmapi_owes_take_backfill uvm_hmm_migrated_prepare uvm_hmm_migrated_map uvm_hmm_migrated_check uvm_hmm_migrate_target rmapi_runtime_retirement_pending,-u nv_rs_$(name)) -o $@
+ 	$(OBJCOPY) $(OBJCOPY_STRIP_FLAGS) --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table $@
+ clean:
+ 	$(RM) $(OUT)/libnv_rs_kernel.kernel.a $(OUT)/libnv_rs_kernel.a $(OUT)/nv-rust.o_binary $(OUT)/libnv_rs_abi.rlib $(OUT)/libnv_rs_core.rlib
+diff --git a/src/nvidia/kernel/ga10x.rs b/src/nvidia/kernel/ga10x.rs
+index 1e94033a..75e7a68a 100644
+--- a/src/nvidia/kernel/ga10x.rs
++++ b/src/nvidia/kernel/ga10x.rs
+@@ -34,13 +34,20 @@ struct GspClkSnapshot {
+     gpc_offset_mhz: i32,
+     mem_offset_mhz: i32,
+     gpc_max_mhz: u32,
++    mem_max_mhz: u32,
++    force_pcie_gen: u32,
+     gpc_map_len: u16,
+     mem_map_len: u16,
+     max_map_len: u16,
+-    _pad: u16,
++    mem_max_map_len: u16,
++    pcie_gen_map_len: u16,
++    gpc_clk_lock: u8,
++    mem_clk_lock: u8,
+     gpc_map: [u8; 256],
+     mem_map: [u8; 256],
+     max_map: [u8; 256],
++    mem_max_map: [u8; 256],
++    pcie_gen_map: [u8; 256],
+ }
+ 
+ #[cfg(not(any(test, feature = "host")))]
+@@ -125,6 +132,8 @@ unsafe extern "C" {
+     #[cfg(not(any(test, feature = "host")))]
+     fn nv_rs_gsp_clk_override_schedule_retry();
+     #[cfg(not(any(test, feature = "host")))]
++    fn nv_rs_pci_retrain_upstream_gen(pci: *mut c_void, req_gen: u32) -> i32;
++    #[cfg(not(any(test, feature = "host")))]
+     fn nv_rs_laptop_tgp_override_gen() -> u32;
+     #[cfg(not(any(test, feature = "host")))]
+     fn nv_rs_laptop_tgp_snapshot(out: *mut LaptopTgpSnapshot);
+@@ -261,12 +270,12 @@ fn gsp_clk_any_override_configured() -> bool {
+ #[inline(never)]
+ fn read_clock_override_targets(
+     pci: *mut c_void,
+-) -> Option<(u32, nv_rs_core::gpu::gsp_clk_offset::ClockOverrideTargets)> {
++) -> Option<(u32, nv_rs_core::gpu::gsp_clk_offset::PowerOverrideTargets)> {
+     use nv_rs_core::gpu::gsp_clk_offset as co;
+     #[cfg(not(any(test, feature = "host")))]
+     {
+-        // Heap-allocate the 792-byte snapshot so one `kernel_param_lock` acquisition captures
+-        // generation, globals, and all three per-BDF maps atomically without bloating the stack.
++        // Heap-allocate the 1,316-byte snapshot so one `kernel_param_lock` acquisition captures
++        // generation, globals, lock modes, and all five per-BDF maps atomically off-stack.
+         let raw = ga10x_gsp::alloc_zeroed(core::mem::size_of::<GspClkSnapshot>());
+         if raw.is_null() {
+             return None;
+@@ -281,6 +290,10 @@ fn read_clock_override_targets(
+         let global_gpc = snap.gpc_offset_mhz;
+         let global_mem = snap.mem_offset_mhz;
+         let global_max = snap.gpc_max_mhz;
++        let global_mem_max = snap.mem_max_mhz;
++        let global_pcie = snap.force_pcie_gen;
++        let gpc_lock_exact = snap.gpc_clk_lock != 0;
++        let mem_lock_exact = snap.mem_clk_lock != 0;
+ 
+         let (mut domain, mut bus, mut dev, mut func) = (0u16, 0u8, 0u8, 0u8);
+         // SAFETY: `pci` is a live `struct nv_rs_pci` owned by this `Ga10xGpu`; out pointers
+@@ -288,10 +301,14 @@ fn read_clock_override_targets(
+         let has_bdf = !pci.is_null()
+             && unsafe { nv_rs_pci_bdf(pci, &mut domain, &mut bus, &mut dev, &mut func) };
+         let targets = if !has_bdf {
+-            co::ClockOverrideTargets {
++            co::PowerOverrideTargets {
+                 gpc_offset_mhz: global_gpc,
+                 mem_offset_mhz: global_mem,
+                 gpc_max_mhz: co::clamp_gpc_clk_max_mhz(global_max),
++                mem_max_mhz: co::clamp_mem_clk_max_mhz(global_mem_max),
++                pcie_gen: global_pcie.min(5),
++                gpc_lock_exact,
++                mem_lock_exact,
+             }
+         } else {
+             let n_gpc = usize::from(snap.gpc_map_len).min(snap.gpc_map.len());
+@@ -324,10 +341,34 @@ fn read_clock_override_targets(
+             )
+             .unwrap_or(global_max);
+ 
+-            co::ClockOverrideTargets {
++            let n_mem_max = usize::from(snap.mem_max_map_len).min(snap.mem_max_map.len());
++            let raw_mem_max = nv_rs_core::gpu::hbm_clock::parse_bdf_clock_override_bytes(
++                &snap.mem_max_map[..n_mem_max],
++                domain,
++                bus,
++                dev,
++                func,
++            )
++            .unwrap_or(global_mem_max);
++
++            let n_pcie = usize::from(snap.pcie_gen_map_len).min(snap.pcie_gen_map.len());
++            let raw_pcie = nv_rs_core::gpu::pcie_bif::effective_pcie_gen_for_bdf(
++                global_pcie,
++                &snap.pcie_gen_map[..n_pcie],
++                domain,
++                bus,
++                dev,
++                func,
++            );
++
++            co::PowerOverrideTargets {
+                 gpc_offset_mhz,
+                 mem_offset_mhz,
+                 gpc_max_mhz: co::clamp_gpc_clk_max_mhz(raw_max),
++                mem_max_mhz: co::clamp_mem_clk_max_mhz(raw_mem_max),
++                pcie_gen: raw_pcie.min(5),
++                gpc_lock_exact,
++                mem_lock_exact,
+             }
+         };
+         ga10x_gsp::free(raw);
+@@ -336,7 +377,7 @@ fn read_clock_override_targets(
+     #[cfg(any(test, feature = "host"))]
+     {
+         let _ = pci;
+-        Some((0, co::ClockOverrideTargets::default()))
++        Some((0, co::PowerOverrideTargets::default()))
+     }
+ }
+ 
+@@ -1195,6 +1236,13 @@ pub(crate) struct Ga10xGpu {
+     /// Records the unchanged per-GPU `gpc_clk_max_mhz` target superseded by an external `0x2080_e0af`.
+     clk_max_yielded_valid: bool,
+     clk_max_yielded_target_mhz: u32,
++    applied_gpc_lock_exact: bool,
++    applied_mem_max_mhz: u32,
++    applied_mem_lock_exact: bool,
++    mem_max_uncertain: bool,
++    mem_max_yielded_valid: bool,
++    mem_max_yielded_target_mhz: u32,
++    applied_pcie_gen: u8,
+     /// When each RUSD section the hwmon sample reads last changed (`hwmon_telemetry::RusdFreshness`); reset whenever
+     /// the buffer is linked to a GSP-RM.
+     pub rusd_fresh: nv_rs_core::gpu::hwmon_telemetry::RusdFreshness,
+@@ -1287,6 +1335,8 @@ const CLK_DOMAIN_MEM_BIT: u8 = 1 << 1;
+ const CLK_CEILING_BIT: u8 = 1 << 2;
+ const CLK_CEILING_ACTIVE_BIT: u8 = 1 << 3;
+ const CLK_LOCK_MODE_BIT: u8 = 1 << 4;
++const MEM_CEILING_BIT: u8 = 1 << 5;
++const MEM_CEILING_ACTIVE_BIT: u8 = 1 << 6;
+ 
+ /// Pre-RPC classification of an external RMAPI/NVML clock write against this GPU's sysfs state.
+ #[derive(Clone, Copy, Default)]
+@@ -1301,7 +1351,7 @@ pub(crate) struct ExternalClockClass {
+     pub ext_gpc_delta_khz: i32,
+     pub ext_mem_delta_khz: i32,
+     /// Per-GPU effective sysfs targets captured before forwarding the external RPC.
+-    pub pre_targets: nv_rs_core::gpu::gsp_clk_offset::ClockOverrideTargets,
++    pub pre_targets: nv_rs_core::gpu::gsp_clk_offset::PowerOverrideTargets,
+ }
+ 
+ impl ExternalClockClass {
+@@ -1800,10 +1850,19 @@ impl Ga10xGpu {
+     /// tracks the companion `0x2080_206f` locked-clock reset independently when clearing to `0`.
+     /// Returns `true` if no retry is needed.
+     #[inline(never)]
+-    fn apply_gpc_clk_max_locked(&mut self, client: u32, subdev: u32, max_mhz: u32) -> bool {
++    fn apply_gpc_clk_max_locked(
++        &mut self,
++        client: u32,
++        subdev: u32,
++        max_mhz: u32,
++        lock_exact: bool,
++    ) -> bool {
+         use nv_rs_core::gpu::gsp_clk_offset as co;
+ 
+-        let need_primary = self.clk_max_uncertain || max_mhz != self.applied_gpc_max_mhz;
++        let eff_lock = max_mhz != 0 && lock_exact;
++        let need_primary = self.clk_max_uncertain
++            || max_mhz != self.applied_gpc_max_mhz
++            || eff_lock != self.applied_gpc_lock_exact;
+         if !need_primary && !self.clk_lock_reset_pending {
+             return true;
+         }
+@@ -1825,7 +1884,7 @@ impl Ga10xGpu {
+             let buf = unsafe {
+                 core::slice::from_raw_parts_mut(raw, co::PERF_LIMITS_SET_STATUS_V2_BYTES)
+             };
+-            freq_khz = match co::encode_gpc_clk_max_ceiling(buf, max_mhz) {
++            freq_khz = match co::encode_gpc_clk_ceiling_with_mode(buf, max_mhz, eff_lock) {
+                 Some(khz) => khz,
+                 None => {
+                     ga10x_gsp::free(raw);
+@@ -1849,6 +1908,7 @@ impl Ga10xGpu {
+                     let was_active_or_uncertain =
+                         self.clk_max_uncertain || self.applied_gpc_max_mhz != 0;
+                     self.applied_gpc_max_mhz = max_mhz;
++                    self.applied_gpc_lock_exact = eff_lock;
+                     self.clk_max_uncertain = false;
+                     self.clk_lock_reset_pending = max_mhz == 0 && was_active_or_uncertain;
+                     self.rm_ctrl_cache.invalidate_large(0x2080_a026);
+@@ -1917,6 +1977,112 @@ impl Ga10xGpu {
+         primary_ok && reset_ok
+     }
+ 
++    /// Applies or clears `mem_clk_max_mhz` (`0x78` `DRAM_LOCKED_CLOCKS_MIN` + `0x75`
++    /// `DRAM_LOCKED_CLOCKS_MAX`) via `0x2080_e0af` (`PERF_LIMITS_SET_STATUS_V2`).
++    #[inline(never)]
++    fn apply_mem_clk_max_locked(
++        &mut self,
++        client: u32,
++        subdev: u32,
++        max_mhz: u32,
++        lock_exact: bool,
++    ) -> bool {
++        use nv_rs_core::gpu::gsp_clk_offset as co;
++
++        let eff_lock = max_mhz != 0 && lock_exact;
++        let need_primary = self.mem_max_uncertain
++            || max_mhz != self.applied_mem_max_mhz
++            || eff_lock != self.applied_mem_lock_exact;
++        if !need_primary {
++            return true;
++        }
++        if !self.ctrl_size_matches(
++            co::CMD_PERF_LIMITS_SET_STATUS_V2,
++            co::PERF_LIMITS_SET_STATUS_V2_BYTES,
++        ) {
++            return true;
++        }
++        let raw = ga10x_gsp::alloc_zeroed(co::PERF_LIMITS_SET_STATUS_V2_BYTES);
++        if raw.is_null() {
++            return false;
++        }
++        // SAFETY: `alloc_zeroed` returned `co::PERF_LIMITS_SET_STATUS_V2_BYTES` writable bytes.
++        let buf =
++            unsafe { core::slice::from_raw_parts_mut(raw, co::PERF_LIMITS_SET_STATUS_V2_BYTES) };
++        let freq_khz = match co::encode_mem_clk_ceiling_with_mode(buf, max_mhz, eff_lock) {
++            Some(khz) => khz,
++            None => {
++                ga10x_gsp::free(raw);
++                return true;
++            }
++        };
++        let res = self.rm_control_staged(
++            client,
++            subdev,
++            co::CMD_PERF_LIMITS_SET_STATUS_V2,
++            buf,
++        );
++        ga10x_gsp::free(raw);
++
++        if rm_staged_write_ambiguous(res) {
++            self.mem_max_uncertain = true;
++            self.rm_ctrl_cache.invalidate_large(0x2080_a026);
++        }
++        let mut ok = false;
++        let st = match res {
++            Ok(0) => {
++                self.applied_mem_max_mhz = max_mhz;
++                self.applied_mem_lock_exact = eff_lock;
++                self.mem_max_uncertain = false;
++                self.rm_ctrl_cache.invalidate_large(0x2080_a026);
++                ok = true;
++                0
++            }
++            Ok(s)
++                if nv_rs_core::gpu::hwmon_telemetry::is_permanent_unsupported_rm_status(s) =>
++            {
++                self.applied_mem_max_mhz = max_mhz;
++                self.applied_mem_lock_exact = eff_lock;
++                self.mem_max_uncertain = false;
++                ok = true;
++                u64::from(s)
++            }
++            Ok(s) => u64::from(s),
++            Err((e, _)) => e as u64,
++        };
++        ga10x_gsp::note(
++            self.pci,
++            b"GSP DRAM clock ceiling (max_mhz, freq_khz, lock_exact, status)\0",
++            u64::from(max_mhz),
++            u64::from(freq_khz),
++            u64::from(eff_lock),
++            st,
++        );
++        ok
++    }
++
++    /// Applies or restores live PCIe link-speed target (`0` = native max, `1..=5` = Gen1..Gen5)
++    /// via standard PCI config space `PCI_EXP_LNKCTL2` + upstream bridge `PCI_EXP_LNKCTL_RL`.
++    #[inline(never)]
++    fn apply_pcie_gen_locked(&mut self, req_gen: u32) -> bool {
++        let clamped = req_gen.min(5) as u8;
++        if clamped == self.applied_pcie_gen {
++            return true;
++        }
++        #[cfg(not(any(test, feature = "host")))]
++        {
++            if !self.pci.is_null() {
++                // SAFETY: `self.pci` is a live `struct nv_rs_pci` owned by this `Ga10xGpu`.
++                let rc = unsafe { nv_rs_pci_retrain_upstream_gen(self.pci, u32::from(clamped)) };
++                if rc != 0 && rc != -22 {
++                    return false;
++                }
++            }
++        }
++        self.applied_pcie_gen = clamped;
++        true
++    }
++
+     /// Reads authoritative firmware clock deltas via `0x2080_9030` (`GET_CONTROL`) for the
+     /// inconclusive domain bitmask when an uncertain-attempt buffer overflowed. Returns
+     /// `(changed_mask, unresolved_mask)` so failed allocations or missing readback deltas stay
+@@ -2057,6 +2223,9 @@ impl Ga10xGpu {
+             || self.applied_gpc_max_mhz != 0
+             || self.clk_max_uncertain
+             || self.clk_lock_reset_pending
++            || self.applied_mem_max_mhz != 0
++            || self.mem_max_uncertain
++            || self.applied_pcie_gen != 0
+     }
+ 
+     /// Inspects a caller's outgoing RM control payload before forwarding to GSP-RM, capturing
+@@ -2144,25 +2313,31 @@ impl Ga10xGpu {
+                 pre_targets,
+             })
+         } else if cmd == co::CMD_PERF_LIMITS_SET_STATUS_V2 {
++            let mut changed_mask = 0u8;
+             match co::perf_limits_gpc_max_action(params) {
+-                ExternalCeilingAction::None => Ok(ExternalClockClass::default()),
+-                ExternalCeilingAction::Disable => {
+-                    let (_, pre_targets) = read_clock_override_targets(self.pci).ok_or(0x51u32)?;
+-                    Ok(ExternalClockClass {
+-                        changed_mask: CLK_CEILING_BIT,
+-                        pre_targets,
+-                        ..ExternalClockClass::default()
+-                    })
++                ExternalCeilingAction::None => {}
++                ExternalCeilingAction::Disable => changed_mask |= CLK_CEILING_BIT,
++                ExternalCeilingAction::SetActive => {
++                    changed_mask |= CLK_CEILING_BIT | CLK_CEILING_ACTIVE_BIT
+                 }
++            }
++            match co::perf_limits_mem_max_action(params) {
++                ExternalCeilingAction::None => {}
++                ExternalCeilingAction::Disable => changed_mask |= MEM_CEILING_BIT,
+                 ExternalCeilingAction::SetActive => {
+-                    let (_, pre_targets) = read_clock_override_targets(self.pci).ok_or(0x51u32)?;
+-                    Ok(ExternalClockClass {
+-                        changed_mask: CLK_CEILING_BIT | CLK_CEILING_ACTIVE_BIT,
+-                        pre_targets,
+-                        ..ExternalClockClass::default()
+-                    })
++                    changed_mask |= MEM_CEILING_BIT | MEM_CEILING_ACTIVE_BIT
+                 }
+             }
++            if changed_mask == 0 {
++                Ok(ExternalClockClass::default())
++            } else {
++                let (_, pre_targets) = read_clock_override_targets(self.pci).ok_or(0x51u32)?;
++                Ok(ExternalClockClass {
++                    changed_mask,
++                    pre_targets,
++                    ..ExternalClockClass::default()
++                })
++            }
+         } else if cmd == co::CMD_PERF_LOCKED_CLOCKS_RESET
+             && co::is_nvml_locked_clocks_control(params)
+         {
+@@ -2198,6 +2373,7 @@ impl Ga10xGpu {
+             }
+             if (ext.changed_mask & CLK_CEILING_BIT) != 0 {
+                 self.applied_gpc_max_mhz = 0;
++                self.applied_gpc_lock_exact = false;
+                 self.clk_max_uncertain = false;
+                 // Only clear a deferred companion `0x2080_206f` reset when NVML installs a newer
+                 // active lock (`SetActive`); a `Disable` acknowledgment of `0x76` does not prove
+@@ -2210,6 +2386,15 @@ impl Ga10xGpu {
+                     self.clk_max_yielded_target_mhz = ext.pre_targets.gpc_max_mhz;
+                 }
+             }
++            if (ext.changed_mask & MEM_CEILING_BIT) != 0 {
++                self.applied_mem_max_mhz = 0;
++                self.applied_mem_lock_exact = false;
++                self.mem_max_uncertain = false;
++                if ext.pre_targets.mem_max_mhz != 0 {
++                    self.mem_max_yielded_valid = true;
++                    self.mem_max_yielded_target_mhz = ext.pre_targets.mem_max_mhz;
++                }
++            }
+             if (ext.changed_mask & CLK_LOCK_MODE_BIT) != 0 {
+                 // Confirmed external NVML `0x2080_206f` completes or supersedes the companion
+                 // reset without claiming ownership of the separate `0x76` ceiling selector.
+@@ -2245,6 +2430,15 @@ impl Ga10xGpu {
+                     self.clk_max_yielded_target_mhz = ext.pre_targets.gpc_max_mhz;
+                 }
+             }
++            if (ext.changed_mask & MEM_CEILING_BIT) != 0
++                && (self.applied_mem_max_mhz != 0 || self.mem_max_uncertain)
++            {
++                self.mem_max_uncertain = true;
++                if ext.pre_targets.mem_max_mhz != 0 {
++                    self.mem_max_yielded_valid = true;
++                    self.mem_max_yielded_target_mhz = ext.pre_targets.mem_max_mhz;
++                }
++            }
+         }
+     }
+ 
+@@ -2271,9 +2465,15 @@ impl Ga10xGpu {
+         if self.clk_max_yielded_valid && self.clk_max_yielded_target_mhz != targets.gpc_max_mhz {
+             self.clk_max_yielded_valid = false;
+         }
++        if self.mem_max_yielded_valid && self.mem_max_yielded_target_mhz != targets.mem_max_mhz {
++            self.mem_max_yielded_valid = false;
++        }
+         let ceiling_suppressed = self.clk_max_yielded_valid
+             && targets.gpc_max_mhz != 0
+             && self.clk_max_yielded_target_mhz == targets.gpc_max_mhz;
++        let mem_ceiling_suppressed = self.mem_max_yielded_valid
++            && targets.mem_max_mhz != 0
++            && self.mem_max_yielded_target_mhz == targets.mem_max_mhz;
+         let offsets_ok = self.apply_clock_offsets_locked(
+             client,
+             subdev,
+@@ -2282,14 +2482,30 @@ impl Ga10xGpu {
+         );
+         let ceiling_ok = if ceiling_suppressed {
+             if self.clk_lock_reset_pending {
+-                self.apply_gpc_clk_max_locked(client, subdev, 0)
++                self.apply_gpc_clk_max_locked(client, subdev, 0, false)
+             } else {
+                 true
+             }
+         } else {
+-            self.apply_gpc_clk_max_locked(client, subdev, targets.gpc_max_mhz)
++            self.apply_gpc_clk_max_locked(
++                client,
++                subdev,
++                targets.gpc_max_mhz,
++                targets.gpc_lock_exact,
++            )
+         };
+-        if offsets_ok && ceiling_ok {
++        let mem_ceiling_ok = if mem_ceiling_suppressed {
++            true
++        } else {
++            self.apply_mem_clk_max_locked(
++                client,
++                subdev,
++                targets.mem_max_mhz,
++                targets.mem_lock_exact,
++            )
++        };
++        let pcie_ok = self.apply_pcie_gen_locked(targets.pcie_gen);
++        if offsets_ok && ceiling_ok && mem_ceiling_ok && pcie_ok {
+             self.clk_overrides_initialized = true;
+             self.clk_override_gen = override_gen;
+             true
+@@ -3022,7 +3238,7 @@ impl Ga10xGpu {
+     /// `GSP_RM_CONTROL` executed directly inside `self.scratch` (zero stack array, zero extra
+     /// heap allocation). Calls `fill` with the zeroed `len`-byte parameter window, sends the
+     /// RPC, and returns `(rm_status, Some(&[u8]))` when `rm_status == 0` and GSP-RM copied at
+-    /// least `len` reply bytes back.
++    /// least `len` reply bytes back. A header-only resized setter reply yields an empty slice.
+     #[inline(never)]
+     pub fn rm_control_in_scratch(
+         &mut self,
+@@ -3044,11 +3260,10 @@ impl Ga10xGpu {
+         let (res, n) = self.rpc_scratch_staged(function::GSP_RM_CONTROL, h + len)?;
+         let b = unsafe { core::slice::from_raw_parts(self.scratch, SCRATCH_BYTES) };
+         let st = rm_control_status(res, &b[..n.min(b.len())]).unwrap_or(0x40);
+-        if st == 0 && len > 0 && n >= h + len {
+-            Ok((0, Some(&b[h..h + len])))
+-        } else {
+-            Ok((st, None))
+-        }
++        let body = nv_rs_core::rmapi::r620_translate::scratch_control_body(
++            cmd, st, len, &b[..n.min(b.len())],
++        );
++        Ok((st, body))
+     }
+ 
+     /// `ALLOC_MEMORY` (`rpc_alloc_memory_v13_01`, `func::ALLOC_MEMORY = 0x04`): registers a
+diff --git a/src/nvidia/kernel/gsp_bringup.rs b/src/nvidia/kernel/gsp_bringup.rs
+index 38b3c482..63ea674d 100644
+--- a/src/nvidia/kernel/gsp_bringup.rs
++++ b/src/nvidia/kernel/gsp_bringup.rs
+@@ -1478,6 +1478,12 @@ impl GspRpcEngine {
+         cmd: u32,
+         params: &mut [u8],
+     ) -> Result<NvStatus, (NvStatus, bool)> {
++        // Only ga10x_gsp=1 translates resized setters and accepts header-only replies.
++        if gsp_abi() == GspAbiVersion::R580
++            && nv_rs_core::rmapi::r620_translate::resized_setter(cmd, params.len())
++        {
++            return Err((nv_rs_core::rmapi::status::NOT_SUPPORTED, false));
++        }
+         let total = put_rm_control(tx_buf, rx_buf.len(), client, object, cmd, params).map_err(|st| (st, false))?;
+         let (st, rx_len) = self.rpc_call_with_abi_staged(
+             host,
+diff --git a/src/nvidia/kernel/gsp_route.rs b/src/nvidia/kernel/gsp_route.rs
+index f7200d00..b3537d2b 100644
+--- a/src/nvidia/kernel/gsp_route.rs
++++ b/src/nvidia/kernel/gsp_route.rs
+@@ -65,6 +65,8 @@ unsafe extern "C" {
+     ) -> bool;
+     fn nv_rs_rmapi_engine_events_later();
+     #[cfg(not(test))]
++    fn nv_rs_hwmon_update_fan(gpu_id: u32, fan_mask: u32, pwm_0_255: u32, rpm: u32);
++    #[cfg(not(test))]
+     fn nv_rs_unlock_nvenc_sessions() -> bool;
+     #[cfg(not(test))]
+     fn nv_rs_disable_cuda_p2() -> bool;
+@@ -4993,10 +4995,23 @@ pub(crate) fn pre_for_file(
+         0x2080_1210 if params.len() >= 32 => {
+             let flags = rd(params, 0);
+             let h_channel = rd(params, 4);
+-            let gfxp_mode = rd(params, 8);
+-            let cilp_mode = rd(params, 12);
++            let raw_gfxp = rd(params, 8);
++            let raw_cilp = rd(params, 12);
++            let mining_wfi = node.gpu_nice.config().mining_mode;
++            let gfxp_mode = if mining_wfi && (flags & 2) != 0 && raw_gfxp <= 2 {
++                0
++            } else {
++                raw_gfxp
++            };
++            let cilp_mode = if mining_wfi && (flags & 1) != 0 && raw_cilp <= 2 {
++                0
++            } else {
++                raw_cilp
++            };
+             let p = scratch(32);
+             fw::copy(p, &params[..32]);
++            wr(p, 8, gfxp_mode);
++            wr(p, 12, cilp_mode);
+             let reply = g.rm_control_staged(client, object, cmd, p);
+             if is_ga10x_ambiguous_staged(reply) {
+                 use nv_rs_core::gpu_nice::ChannelModeWriteResult;
+@@ -5486,6 +5501,9 @@ pub(crate) fn pre_for_file(
+         ) {
+             crate::rmapi_node::publish_hwmon_sample(m.gpu, &sample);
+         }
++        if cmd == 0x2080_852f {
++            sync_hwmon_from_gsp_reply(node, m.gpu, cmd, params);
++        }
+     }
+     if copied_back {
+         if cmd == nv_rs_core::rmapi::ctrl_ext5::CMD_MC_0808 && m.class == 0x2080 && !g.gmc() {
+@@ -5699,8 +5717,9 @@ fn forward_r620_resized_gsp(
+     let gsp_status = r.map(|(st, _)| st).ok();
+     let mut r620_pwr_rails = None;
+     let mut r620_therm_map = None;
+-    let st = match fw::route_control_reply(r) {
+-        Some(Ok(v580)) => {
++    let st = match r620::route_resized_reply(cmd, r) {
++        Some(Ok(None)) => 0,
++        Some(Ok(Some(v580))) => {
+             if cmd == nv_rs_core::gpu::hwmon_telemetry::CMD_PMGR_PWR_MONITOR_GET_INFO {
+                 r620_pwr_rails = pwr_bindings.rediscovered(v580);
+             } else if cmd == nv_rs_core::gpu::hwmon_telemetry::CMD_THERMAL_CHANNEL_GET_INFO
+@@ -5721,7 +5740,13 @@ fn forward_r620_resized_gsp(
+             if st == 0 {
+                 if matches!(
+                     cmd,
+-                    0x2080_0513 | 0x2080_8546 | 0x2080_9004 | 0x2080_a097 | 0x2080_a613 | 0x2080_a61f
++                    0x2080_0513
++                        | 0x2080_852f
++                        | 0x2080_8546
++                        | 0x2080_9004
++                        | 0x2080_a097
++                        | 0x2080_a613
++                        | 0x2080_a61f
+                 ) {
+                     sync_hwmon_from_gsp_reply(node, gpu_id, cmd, v580);
+                 }
+@@ -6474,6 +6499,24 @@ fn sync_hwmon_from_gsp_reply(node: &mut Node, gpu_id: u32, cmd: u32, params: &[u
+                 }
+             }
+         }
++        0x2080_852f => {
++            if params.len() >= nv_rs_core::rmapi::r620_translate::SIZE_580_FAN_COOLER_STATUS {
++                let obj_mask = rd(params, 0x04) & 0xffff;
++                if obj_mask != 0 {
++                    let slot = obj_mask.trailing_zeros() as usize;
++                    let base = 0x08 + slot * 48;
++                    let rpm = rd(params, base + 0x04);
++                    let fxp16 = rd(params, base + 0x18).min(0x1_0000);
++                    let pwm_0_255 = ((u64::from(fxp16) * 255 + 0x8000) >> 16) as u32;
++                    let fan_mask = 1u32 | if rpm > 0 { 2u32 } else { 0u32 };
++                    #[cfg(not(test))]
++                    unsafe {
++                        nv_rs_hwmon_update_fan(gpu_id, fan_mask, pwm_0_255.min(255), rpm);
++                    }
++                    let _ = (gpu_id, fan_mask, pwm_0_255, rpm);
++                }
++            }
++        }
+         _ => {}
+     }
+     if sample.valid_mask != 0 {
+diff --git a/src/nvidia/kernel/rmapi_node.rs b/src/nvidia/kernel/rmapi_node.rs
+index 268ffb4f..9db26600 100644
+--- a/src/nvidia/kernel/rmapi_node.rs
++++ b/src/nvidia/kernel/rmapi_node.rs
+@@ -20756,6 +20756,35 @@ pub unsafe extern "C" fn nv_rs_gpu_nice_set_policy(
+     }
+ }
+ 
++/// Updates the dedicated GPU mining compute scheduler flag (`!= 0` enables WFI + 16 ms HIGH TSGs).
++///
++/// # Safety
++/// `node` was initialized; caller holds `nv_rs_rmapi_lock`.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn nv_rs_gpu_nice_set_mining_mode(
++    node: *mut Node,
++    mining_mode: i32,
++    drain: bool,
++) -> i32 {
++    unsafe {
++        if !valid(node) {
++            return EINVAL;
++        }
++        let mut cfg = (&*node).gpu_nice.config();
++        if mining_mode >= 0 {
++            cfg.mining_mode = mining_mode != 0;
++        }
++        (&mut *node).gpu_nice.set_config(cfg);
++        #[cfg(not(nv_rs_edu_guest))]
++        if drain {
++            drain_gpu_nice_sync(node);
++        }
++        #[cfg(nv_rs_edu_guest)]
++        let _ = drain;
++        0
++    }
++}
++
+ /// Reads global GPU nice policy knobs and active PID/TSG counts.
+ ///
+ /// # Safety
+diff --git a/src/nvidia/src/gpu/ga10x_gsp.rs b/src/nvidia/src/gpu/ga10x_gsp.rs
+index 9c64d5a6..2d48a90f 100644
+--- a/src/nvidia/src/gpu/ga10x_gsp.rs
++++ b/src/nvidia/src/gpu/ga10x_gsp.rs
+@@ -10130,7 +10130,13 @@ mod tests {
+                 "pm_runtime_mark_last_busy(",
+                 1,
+             ),
+-            ("kernel-open/nvidia/pci_driver.c", "pm_runtime_allow(", 1),
++            (
++                // One on the GPU behind `nv_rs_rtd3_active()`; the other only ever targets the
++                // HD audio / USB-C sibling functions (nv_rs_pci_companion_pm_apply, functions 1..=7).
++                "kernel-open/nvidia/pci_driver.c",
++                "pm_runtime_allow(",
++                2,
++            ),
+             (
+                 "kernel-open/nvidia/pci_driver.c",
+                 "pm_runtime_put_autosuspend(",
+diff --git a/src/nvidia/src/gpu/gsp_clk_offset.rs b/src/nvidia/src/gpu/gsp_clk_offset.rs
+index 5f5e9908..69d24d92 100644
+--- a/src/nvidia/src/gpu/gsp_clk_offset.rs
++++ b/src/nvidia/src/gpu/gsp_clk_offset.rs
+@@ -36,6 +36,10 @@ pub const PERF_LOCKED_CLOCKS_RESET_CLIENT_NVML: u32 = 2;
+ pub const MIN_GPC_CLK_MAX_MHZ: u32 = 210;
+ /// Maximum non-zero GPC frequency ceiling accepted for `gpc_clk_max_mhz` (MHz).
+ pub const MAX_GPC_CLK_MAX_MHZ: u32 = 5_000;
++/// Minimum non-zero memory frequency ceiling/lock accepted for `mem_clk_max_mhz` (MHz).
++pub const MIN_MEM_CLK_MAX_MHZ: u32 = 100;
++/// Maximum non-zero memory frequency ceiling/lock accepted for `mem_clk_max_mhz` (MHz).
++pub const MAX_MEM_CLK_MAX_MHZ: u32 = 20_000;
+ 
+ const HEADER_BYTES: usize = 8;
+ const MAX_DOMAINS: usize = 32;
+@@ -213,6 +217,33 @@ pub const fn clamp_gpc_clk_max_mhz(raw_mhz: u32) -> u32 {
+     }
+ }
+ 
++/// Clamps a requested `mem_clk_max_mhz` ceiling/lock (`0` = unlocked/clear, non-zero clamped to
++/// `[MIN_MEM_CLK_MAX_MHZ, MAX_MEM_CLK_MAX_MHZ]`).
++#[inline]
++pub const fn clamp_mem_clk_max_mhz(raw_mhz: u32) -> u32 {
++    if raw_mhz == 0 {
++        0
++    } else if raw_mhz < MIN_MEM_CLK_MAX_MHZ {
++        MIN_MEM_CLK_MAX_MHZ
++    } else if raw_mhz > MAX_MEM_CLK_MAX_MHZ {
++        MAX_MEM_CLK_MAX_MHZ
++    } else {
++        raw_mhz
++    }
++}
++
++/// Full per-GPU GSP-RM clock, memory-lock, V/F-lock, and PCIe link-speed override targets.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct PowerOverrideTargets {
++    pub gpc_offset_mhz: i32,
++    pub mem_offset_mhz: i32,
++    pub gpc_max_mhz: u32,
++    pub mem_max_mhz: u32,
++    pub pcie_gen: u32,
++    pub gpc_lock_exact: bool,
++    pub mem_lock_exact: bool,
++}
++
+ /// Resolves per-GPU effective clock offset and ceiling targets from global defaults and
+ /// per-PCI-BDF override maps.
+ #[inline(never)]
+@@ -429,6 +460,42 @@ pub fn perf_limits_mentions_gpc_max(params: &[u8]) -> bool {
+     perf_limits_gpc_max_action(params) != ExternalCeilingAction::None
+ }
+ 
++/// Classifies whether a `0x2080_e0af` (`PERF_LIMITS_SET_STATUS_V2`) payload touches
++/// `PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MAX` (`0x75`) and whether it disables or installs an
++/// active DRAM ceiling/lock (`nvidia-smi -lmc` / `-rmc`).
++#[inline(never)]
++pub fn perf_limits_mem_max_action(params: &[u8]) -> ExternalCeilingAction {
++    if params.len() < 8 {
++        return ExternalCeilingAction::Disable;
++    }
++    let num_limits = match get::u32(params, 0) {
++        Some(n) => usize::try_from(n).unwrap_or(usize::MAX),
++        None => return ExternalCeilingAction::Disable,
++    };
++    if num_limits > 256 {
++        return ExternalCeilingAction::Disable;
++    }
++    let mut action = ExternalCeilingAction::None;
++    let mut i = 0usize;
++    while i < num_limits {
++        let off = 8 + i * nvml_ctrl::PERF_LIMIT_ENTRY_STRIDE;
++        match get::u32(params, off) {
++            Some(id) if id == nvml_ctrl::PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MAX => {
++                action = match get::u32(params, off + 4) {
++                    Some(nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED) | None => {
++                        ExternalCeilingAction::Disable
++                    }
++                    Some(_) => ExternalCeilingAction::SetActive,
++                };
++            }
++            Some(_) => {}
++            None => return ExternalCeilingAction::Disable,
++        }
++        i += 1;
++    }
++    action
++}
++
+ /// Returns `true` if a `0x2080_206f` (`PERF_LOCKED_CLOCKS_RESET`) payload targets the NVML
+ /// locked-clocks client (`client == 2`).
+ #[inline]
+@@ -466,6 +533,91 @@ pub fn encode_gpc_clk_max_ceiling(buf: &mut [u8], max_mhz: u32) -> Option<u32> {
+     Some(freq_khz)
+ }
+ 
++/// Encodes `0x2080_e0af` (`NV2080_CTRL_CMD_PERF_LIMITS_SET_STATUS_V2`, 80,904 B) to apply or
++/// clear GPCCLK locked clocks (`0x79` `CLIENT_LOCKED_CLOCKS_MIN` + `0x76` `CLIENT_LOCKED_CLOCKS_MAX`).
++///
++/// When `lock_exact` is `true` and `max_mhz > 0`, both `MIN` and `MAX` are set to `freq_khz`
++/// (matching `nvidia-smi -lgc X,X`) to pin GSP-RM to the minimum V/F voltage point for `X`.
++/// When `lock_exact` is `false` or `max_mhz == 0`, `MIN` (`0x79`) is explicitly disabled so
++/// toggling `gpc_clk_lock` at runtime cleanly releases any prior floor.
++#[inline(never)]
++pub fn encode_gpc_clk_ceiling_with_mode(
++    buf: &mut [u8],
++    max_mhz: u32,
++    lock_exact: bool,
++) -> Option<u32> {
++    if buf.len() < PERF_LIMITS_SET_STATUS_V2_BYTES {
++        return None;
++    }
++    idx::zero(&mut buf[..PERF_LIMITS_SET_STATUS_V2_BYTES]);
++    set::u32(buf, 0x00, 2);
++    set::u32(buf, 0x04, 0);
++    let e0 = 0x08usize;
++    let e1 = 0x08usize + nvml_ctrl::PERF_LIMIT_ENTRY_STRIDE;
++    set::u32(buf, e0, nvml_ctrl::PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MIN);
++    set::u32(buf, e1, nvml_ctrl::PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MAX);
++    let clamped = clamp_gpc_clk_max_mhz(max_mhz);
++    if clamped == 0 {
++        set::u32(buf, e0 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED);
++        set::u32(buf, e1 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED);
++        return Some(0);
++    }
++    let freq_khz = clamped.saturating_mul(1_000);
++    if lock_exact {
++        set::u32(buf, e0 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_FREQ);
++        set::u32(buf, e0 + 0x0c, freq_khz);
++        set::u32(buf, e0 + 0x10, nvml_ctrl::CLK_DOMAIN_GPC2CLK);
++    } else {
++        set::u32(buf, e0 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED);
++    }
++    set::u32(buf, e1 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_FREQ);
++    set::u32(buf, e1 + 0x0c, freq_khz);
++    set::u32(buf, e1 + 0x10, nvml_ctrl::CLK_DOMAIN_GPC2CLK);
++    Some(freq_khz)
++}
++
++/// Encodes `0x2080_e0af` (`NV2080_CTRL_CMD_PERF_LIMITS_SET_STATUS_V2`, 80,904 B) to apply or
++/// clear DRAM/MCLK locked clocks (`0x78` `CLIENT_DRAM_LOCKED_CLOCKS_MIN` + `0x75`
++/// `CLIENT_DRAM_LOCKED_CLOCKS_MAX` on `CLK_DOMAIN_MCLK = 0x10`, matching `nvidia-smi -lmc` / `-rmc`).
++///
++/// On GDDR6X/GDDR7 GPUs (including all Blackwell `RTX 50xx`), locking `MCLK` to `810 MHz` (or `405 MHz`)
++/// transitions GSP-RM out of full-rate `P0`/`P1` VRAM states into low-power `P5`/`P8` memory rails.
++#[inline(never)]
++pub fn encode_mem_clk_ceiling_with_mode(
++    buf: &mut [u8],
++    max_mhz: u32,
++    lock_exact: bool,
++) -> Option<u32> {
++    if buf.len() < PERF_LIMITS_SET_STATUS_V2_BYTES {
++        return None;
++    }
++    idx::zero(&mut buf[..PERF_LIMITS_SET_STATUS_V2_BYTES]);
++    set::u32(buf, 0x00, 2);
++    set::u32(buf, 0x04, 0);
++    let e0 = 0x08usize;
++    let e1 = 0x08usize + nvml_ctrl::PERF_LIMIT_ENTRY_STRIDE;
++    set::u32(buf, e0, nvml_ctrl::PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MIN);
++    set::u32(buf, e1, nvml_ctrl::PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MAX);
++    let clamped = clamp_mem_clk_max_mhz(max_mhz);
++    if clamped == 0 {
++        set::u32(buf, e0 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED);
++        set::u32(buf, e1 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED);
++        return Some(0);
++    }
++    let freq_khz = clamped.saturating_mul(1_000);
++    if lock_exact {
++        set::u32(buf, e0 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_FREQ);
++        set::u32(buf, e0 + 0x0c, freq_khz);
++        set::u32(buf, e0 + 0x10, nvml_ctrl::CLK_DOMAIN_MCLK);
++    } else {
++        set::u32(buf, e0 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_DISABLED);
++    }
++    set::u32(buf, e1 + 0x04, nvml_ctrl::PERF_LIMIT_INPUT_TYPE_FREQ);
++    set::u32(buf, e1 + 0x0c, freq_khz);
++    set::u32(buf, e1 + 0x10, nvml_ctrl::CLK_DOMAIN_MCLK);
++    Some(freq_khz)
++}
++
+ /// Encodes the 12-byte `0x2080_206f` locked-clocks reset companion (`client=2, mode=0, flags=0`)
+ /// matching `nvidia-smi -rgc` / `nvmlDeviceResetGpuLockedClocks`.
+ #[inline(never)]
+@@ -920,6 +1072,58 @@ mod tests {
+         assert_eq!(get::u32(&rst, 0), Some(2));
+         assert_eq!(get::u32(&rst, 4), Some(0));
+         assert_eq!(get::u32(&rst, 8), Some(0));
++
++        // Exact GPC V/F lock sets both 0x79 (MIN) and 0x76 (MAX); toggling lock_exact=false disables 0x79.
++        assert_eq!(
++            encode_gpc_clk_ceiling_with_mode(&mut buf, 2700, true),
++            Some(2_700_000)
++        );
++        assert_eq!(
++            nvml_ctrl::perf_limits_set_status_v2(&mut locked, &mut buf),
++            status::OK
++        );
++        assert_eq!(locked.min_khz, Some(2_700_000));
++        assert_eq!(locked.max_khz, Some(2_700_000));
++        assert_eq!(
++            encode_gpc_clk_ceiling_with_mode(&mut buf, 2700, false),
++            Some(2_700_000)
++        );
++        assert_eq!(
++            nvml_ctrl::perf_limits_set_status_v2(&mut locked, &mut buf),
++            status::OK
++        );
++        assert_eq!(locked.min_khz, None);
++        assert_eq!(locked.max_khz, Some(2_700_000));
++
++        // DRAM/MCLK ceiling/lock encodes 0x78 (DRAM_MIN) and 0x75 (DRAM_MAX) on CLK_DOMAIN_MCLK (0x10).
++        assert_eq!(
++            encode_mem_clk_ceiling_with_mode(&mut buf, 810, true),
++            Some(810_000)
++        );
++        let e1 = 0x08 + nvml_ctrl::PERF_LIMIT_ENTRY_STRIDE;
++        assert_eq!(get::u32(&buf, 0x08), Some(0x78));
++        assert_eq!(
++            get::u32(&buf, 0x0c),
++            Some(nvml_ctrl::PERF_LIMIT_INPUT_TYPE_FREQ)
++        );
++        assert_eq!(get::u32(&buf, 0x14), Some(810_000));
++        assert_eq!(get::u32(&buf, 0x18), Some(nvml_ctrl::CLK_DOMAIN_MCLK));
++        assert_eq!(get::u32(&buf, e1), Some(0x75));
++        assert_eq!(
++            get::u32(&buf, e1 + 0x04),
++            Some(nvml_ctrl::PERF_LIMIT_INPUT_TYPE_FREQ)
++        );
++        assert_eq!(get::u32(&buf, e1 + 0x0c), Some(810_000));
++        assert_eq!(get::u32(&buf, e1 + 0x10), Some(nvml_ctrl::CLK_DOMAIN_MCLK));
++        assert_eq!(
++            perf_limits_mem_max_action(&buf),
++            ExternalCeilingAction::SetActive
++        );
++        assert_eq!(encode_mem_clk_ceiling_with_mode(&mut buf, 0, true), Some(0));
++        assert_eq!(
++            perf_limits_mem_max_action(&buf),
++            ExternalCeilingAction::Disable
++        );
+     }
+ 
+     #[test]
+diff --git a/src/nvidia/src/gpu_nice.rs b/src/nvidia/src/gpu_nice.rs
+index fb70b785..b97ce7ad 100644
+--- a/src/nvidia/src/gpu_nice.rs
++++ b/src/nvidia/src/gpu_nice.rs
+@@ -31,6 +31,8 @@ pub const PREEMPT_AMBIGUOUS_BACKOFF: u8 = 4;
+ 
+ /// Default TSG timeslice in microseconds (`128 << 3` from `kfifoChannelGroupGetDefaultTimeslice_GV100`).
+ pub const DEFAULT_TIMESLICE_US: u64 = 1024;
++/// Dedicated mining compute TSG timeslice (`16 ms`), eliminating 1 ms runlist quantum churn.
++pub const MINING_TIMESLICE_US: u64 = 16_384;
+ 
+ /// RM control command IDs verified against `ctrla06c.h`, `ctrla06fgpfifo.h`, and `ctrl2080gr.h`.
+ pub const CMD_TSG_SET_TIMESLICE: u32 = 0xa06c_0103;
+@@ -497,6 +499,7 @@ pub struct GlobalPolicyConfig {
+     pub auto_nice: bool,
+     pub desktop_boost: bool,
+     pub preempt_policy: bool,
++    pub mining_mode: bool,
+ }
+ 
+ impl GlobalPolicyConfig {
+@@ -505,6 +508,7 @@ impl GlobalPolicyConfig {
+             auto_nice: true,
+             desktop_boost: true,
+             preempt_policy: true,
++            mining_mode: false,
+         }
+     }
+ }
+@@ -581,6 +585,22 @@ pub fn policy_for(
+     engine_kind: EngineKind,
+     cfg: GlobalPolicyConfig,
+ ) -> TsgSchedulePolicy {
++    if cfg.mining_mode && !is_desktop && !matches!(explicit_override, Some(ov) if ov.as_i32() >= 5)
++    {
++        return TsgSchedulePolicy {
++            class: GpuPrioClass::Realtime,
++            effective_nice: GpuNice::clamp(match explicit_override {
++                Some(ov) => ov.as_i32(),
++                None => -19,
++            }),
++            interleave: InterleaveLevel::High,
++            timeslice_us: MINING_TIMESLICE_US,
++            preempt_on_demote: false,
++            gfx_preempt_mode: GfxPreemptMode::Wfi,
++            compute_preempt_mode: ComputePreemptMode::Wfi,
++        };
++    }
++
+     let base_nice = match explicit_override {
+         Some(ov) => ov,
+         None if cfg.auto_nice => GpuNice::clamp(linux_nice),
+@@ -4101,6 +4121,7 @@ mod tests {
+             auto_nice: false,
+             desktop_boost: false,
+             preempt_policy: true,
++            mining_mode: false,
+         });
+         let sync3 = tbl.pop_next_sync().unwrap();
+         assert_eq!(sync3.policy.class, GpuPrioClass::Normal);
+@@ -4492,6 +4513,7 @@ mod tests {
+             auto_nice: true,
+             desktop_boost: true,
+             preempt_policy: false,
++            mining_mode: false,
+         });
+         let after_toggle = tbl.pop_next_sync().unwrap();
+         assert!(!after_toggle.sched_now);
+@@ -4812,6 +4834,7 @@ mod tests {
+             auto_nice: true,
+             desktop_boost: false,
+             preempt_policy: true,
++            mining_mode: false,
+         });
+         let pol = tbl
+             .register_tsg(
+@@ -5611,6 +5634,7 @@ mod tests {
+             auto_nice: true,
+             desktop_boost: false,
+             preempt_policy: true,
++            mining_mode: false,
+         });
+         let pol = tbl
+             .register_tsg(
+@@ -7072,4 +7096,25 @@ mod tests {
+             "AppliedUnweightedFallback on initial alloc must not confirm interleave_fallback"
+         );
+     }
++
++    #[test]
++    fn mining_mode_grants_wfi_high_interleave_and_16ms_timeslice_regardless_of_host_nice() {
++        let mut cfg = GlobalPolicyConfig::default_enabled();
++        cfg.mining_mode = true;
++
++        for host_nice in [0, 5, 10, 19] {
++            let pol = policy_for(host_nice, false, true, None, EngineKind::Graphics, cfg);
++            assert_eq!(pol.class, GpuPrioClass::Realtime);
++            assert_eq!(pol.interleave, InterleaveLevel::High);
++            assert_eq!(pol.timeslice_us, MINING_TIMESLICE_US);
++            assert!(!pol.preempt_on_demote);
++            assert_eq!(pol.gfx_preempt_mode, GfxPreemptMode::Wfi);
++            assert_eq!(pol.compute_preempt_mode, ComputePreemptMode::Wfi);
++        }
++
++        // Explicit admin demotion (`override >= +5`) still yields cleanly.
++        let demoted = policy_for(0, false, true, GpuNice::new(10), EngineKind::Graphics, cfg);
++        assert_eq!(demoted.interleave, InterleaveLevel::Low);
++        assert_eq!(demoted.compute_preempt_mode, ComputePreemptMode::Cilp);
++    }
+ }
+diff --git a/src/nvidia/src/rmapi/gpu_tests.rs b/src/nvidia/src/rmapi/gpu_tests.rs
+index 91b53bda..24923920 100644
+--- a/src/nvidia/src/rmapi/gpu_tests.rs
++++ b/src/nvidia/src/rmapi/gpu_tests.rs
+@@ -9972,11 +9972,15 @@ fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
+         (0x2080_3002, 27_704),
+         (0x2080_3083, 40),
+         (0x2080_852e, 1_432),
++        (0x2080_8530, 980),
+         (0x2080_9029, 908),
+         (0x2080_901b, 2_108),
+         (0x2080_d01c, 2_108),
+         (0x2080_a612, 54_352),
+         (0x2080_a618, 20_512),
++        (0x2080_a61a, 13_876),
++        (0x2080_c531, 980),
++        (0x2080_e61b, 13_876),
+         (0x2081_0108, 1_376),
+     ] {
+         assert_eq!(r620_resized_control(cmd), Some(r620_sz));
+@@ -9989,6 +9993,7 @@ fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
+         (0x2080_3002, 13_864),
+         (0x2080_852e, 596),
+         (0x2080_8530, 980),
++        (0x2080_c531, 980),
+         (0x2080_a618, 8_632),
+         (0x2080_a61a, 6_356),
+     ] {
+@@ -11706,11 +11711,31 @@ fn r610_resized_controls_are_refused_on_the_native_gv100_path() {
+         (0x2080_853a, 17_392),
+         (0x2080_853b, 76_540),
+         (0x2080_a61a, 13_876),
++        (0x2080_c531, 980),
++        (0x2080_e61b, 13_876),
+     ] {
+         assert!(crate::rmapi::server::resized_control_matches(
+             cmd,
+             size as u32
+         ));
++        if matches!(cmd, 0x2080_c531 | 0x2080_e61b) {
++            let request = crate::rmapi::server::Control {
++                client,
++                object: subdev,
++                cmd,
++                flags: 0,
++                params_size: size as u32,
++                pointer_nonnull: true,
++            };
++            let object = node.server.object(client, subdev).unwrap();
++            assert_eq!(
++                node.server
++                    .control_admission(&who, &request, object, false)
++                    .err(),
++                Some(status::NOT_SUPPORTED),
++                "size {size} of {cmd:#x} must fail before native dispatch"
++            );
++        }
+         let mut params = std::vec![0xffu8; size];
+         assert_eq!(
+             run_ctrl(&mut node, subdev, cmd, &mut params),
+diff --git a/src/nvidia/src/rmapi/nvml_ctrl.rs b/src/nvidia/src/rmapi/nvml_ctrl.rs
+index 8c59d6eb..cf931906 100644
+--- a/src/nvidia/src/rmapi/nvml_ctrl.rs
++++ b/src/nvidia/src/rmapi/nvml_ctrl.rs
+@@ -5887,8 +5887,12 @@ pub fn pmgr_pwr_policy_limit_arb_input_set(limit_mw_slot: &mut u32, params: &mut
+ pub const PERF_LIMITS_SET_STATUS_V2_SIZE: usize = 80_904;
+ const PERF_LIMITS_SET_STATUS_V2_MAX_LIMITS: u32 = 0xff;
+ pub const PERF_LIMIT_ENTRY_STRIDE: usize = 0x13c;
++/// `NV2080_CTRL_PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MAX` (`nvidia-smi -lmc` / `-rmc`, 580.178.04).
++pub const PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MAX: u32 = 0x75;
+ /// `NV2080_CTRL_PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MAX` (`nvidia-smi -lgc` / `-rgc`, 580.178.04).
+ pub const PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MAX: u32 = 0x76;
++/// `NV2080_CTRL_PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MIN` (`nvidia-smi -lmc` / `-rmc`, 580.178.04).
++pub const PERF_LIMIT_CLIENT_DRAM_LOCKED_CLOCKS_MIN: u32 = 0x78;
+ /// `NV2080_CTRL_PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MIN` (`nvidia-smi -lgc` / `-rgc`, 580.178.04).
+ pub const PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MIN: u32 = 0x79;
+ pub const PERF_LIMIT_INPUT_TYPE_DISABLED: u32 = 0;
+@@ -5900,6 +5904,8 @@ pub const PERF_LIMIT_INPUT_TYPE_VPSTATE_IDX: u32 = 5;
+ pub const PERF_LIMIT_INPUT_TYPE_FREQ_TUPLE: u32 = 6;
+ /// `NV2080_CTRL_CLK_DOMAIN_GPC2CLK` bitmask used in `input.data.freq.clkDomain`.
+ pub const CLK_DOMAIN_GPC2CLK: u32 = 0x1;
++/// `NV2080_CTRL_CLK_DOMAIN_MCLK` bitmask used in `input.data.freq.clkDomain`.
++pub const CLK_DOMAIN_MCLK: u32 = 0x10;
+ 
+ /// `0x2080e0af` `_nv058436rm` (`NV2080_CTRL_CMD_PERF_LIMITS_SET_STATUS_V2`, 80,904 bytes):
+ /// parses `numLimits` (`0..=255`) and `0x13c`-byte limit records derived from 580.178.04
+diff --git a/src/nvidia/src/rmapi/r620_translate.rs b/src/nvidia/src/rmapi/r620_translate.rs
+index 7d271167..4a55d21e 100644
+--- a/src/nvidia/src/rmapi/r620_translate.rs
++++ b/src/nvidia/src/rmapi/r620_translate.rs
+@@ -7,6 +7,10 @@
+ //! causes `NV_ERR_INVALID_ARGUMENT` (`0x1f`) because R580 GSP-RM checks `paramsSize`
+ //! against its own 580 struct sizes.
+ //!
++//! R620 power-limit and manual/default fan-speed changes on R580 GSP-RM require
++//! `ga10x_gsp=1`. With `ga10x_gsp=0 gsp_abi=580`, the staged transport returns
++//! `NV_ERR_NOT_SUPPORTED` for both resized setters before publishing an RPC.
++//!
+ //! Every struct layout below is derived from the MIT-licensed `open-gpu-kernel-modules`
+ //! SDK headers at tags `580.178.04` and `620.73.04` (`[A]`), except `0x2081_0108` which
+ //! only translates the all-zero unlicensed/bare-metal payload verified against both
+@@ -49,6 +53,7 @@ pub const CMD_NVLINK_GET_PLATFORM_INFO: u32 = 0x2080_3083;
+ pub const CMD_FAN_COOLER_GET_INFO: u32 = 0x2080_852e;
+ pub const CMD_FAN_COOLER_GET_STATUS: u32 = 0x2080_852f;
+ pub const CMD_FAN_COOLER_GET_CONTROL: u32 = 0x2080_8530;
++pub const CMD_FAN_COOLER_SET_CONTROL: u32 = 0x2080_c531;
+ pub const CMD_PMGR_PWR_POLICY_GET_INFO: u32 = 0x2080_a618;
+ pub const CMD_BINARY_API_108: u32 = 0x2081_0108;
+ 
+@@ -258,6 +263,7 @@ pub const CMD_PMGR_PWR_MONITOR_GET_STATUS: u32 = 0x2080_a613;
+ pub const SIZE_580_PMGR_PWR_MONITOR_GET_STATUS: usize = 16_916;
+ pub const SIZE_610_PMGR_PWR_MONITOR_GET_STATUS: usize = 79_936;
+ pub const CMD_PMGR_PWR_POLICY_GET_CONTROL: u32 = 0x2080_a61a;
++pub const CMD_PMGR_PWR_POLICY_SET_CONTROL: u32 = 0x2080_e61b;
+ pub const SIZE_580_PMGR_PWR_POLICY_GET_CONTROL: usize = 4_432;
+ pub const SIZE_610_PMGR_PWR_POLICY_GET_CONTROL: usize = 13_840;
+ /// 620.85.02 `0x2080_a61a` (registered by `nvidia-smi -q` on a CMP 50HX).
+@@ -758,7 +764,7 @@ pub const fn target_580_size(cmd: u32, params_len: usize) -> Option<usize> {
+             Some(SIZE_580_FAN_COOLER_INFO)
+         }
+         (CMD_FAN_COOLER_GET_STATUS, SIZE_620_FAN_COOLER_STATUS) => Some(SIZE_580_FAN_COOLER_STATUS),
+-        (CMD_FAN_COOLER_GET_CONTROL, SIZE_595_FAN_COOLER_CONTROL) => {
++        (CMD_FAN_COOLER_GET_CONTROL | CMD_FAN_COOLER_SET_CONTROL, SIZE_595_FAN_COOLER_CONTROL) => {
+             Some(SIZE_580_FAN_COOLER_CONTROL)
+         }
+         (CMD_PMGR_PWR_MONITOR_GET_INFO, SIZE_620_PMGR_PWR_MONITOR_INFO) => {
+@@ -779,6 +785,9 @@ pub const fn target_580_size(cmd: u32, params_len: usize) -> Option<usize> {
+             | SIZE_610_PMGR_PWR_POLICY_GET_CONTROL
+             | SIZE_595_PMGR_PWR_POLICY_GET_CONTROL,
+         ) => Some(SIZE_580_PMGR_PWR_POLICY_GET_CONTROL),
++        (CMD_PMGR_PWR_POLICY_SET_CONTROL, SIZE_620_PMGR_PWR_POLICY_GET_CONTROL) => {
++            Some(SIZE_580_PMGR_PWR_POLICY_GET_CONTROL)
++        }
+         (CMD_CLK_DOMAINS_GET_INFO, SIZE_610_CLK_DOMAINS_GET_INFO) => {
+             Some(SIZE_580_CLK_DOMAINS_GET_INFO)
+         }
+@@ -844,6 +853,41 @@ const fn skyline_entry(len: usize) -> Option<usize> {
+     }
+ }
+ 
++#[cfg(test)]
++#[test]
++fn resized_control_header_only_reply() {
++    for (cmd, size) in [
++        (CMD_FAN_COOLER_SET_CONTROL, SIZE_595_FAN_COOLER_CONTROL),
++        (
++            CMD_PMGR_PWR_POLICY_SET_CONTROL,
++            SIZE_620_PMGR_PWR_POLICY_GET_CONTROL,
++        ),
++    ] {
++        let h = crate::gpu::gsp_rpc::RM_CONTROL_HEADER_BYTES;
++        let reply = [0u8; crate::gpu::gsp_rpc::RM_CONTROL_HEADER_BYTES + 1];
++        let len = target_580_size(cmd, size).unwrap();
++        assert!(resized_setter(cmd, size));
++        assert!(!resized_setter(cmd, len));
++        let header = scratch_control_body(cmd, 0, len, &reply[..h]);
++        assert_eq!(route_resized_reply(cmd, Ok((0, header))), Some(Ok(None)));
++        let partial = scratch_control_body(cmd, 0, len, &reply);
++        assert_eq!(
++            route_resized_reply(cmd, Ok((0, partial))),
++            Some(Err(status::NOT_SUPPORTED.0))
++        );
++        assert_eq!(
++            route_resized_reply(cmd, Ok((status::INVALID_ARGUMENT.0, None))),
++            Some(Err(status::INVALID_ARGUMENT.0))
++        );
++    }
++    for cmd in [CMD_FAN_COOLER_GET_CONTROL, CMD_PMGR_PWR_POLICY_GET_CONTROL] {
++        assert_eq!(
++            route_resized_reply(cmd, Ok((0, None))),
++            Some(Err(status::NOT_SUPPORTED.0))
++        );
++    }
++}
++
+ #[inline(never)]
+ fn all_zero(buf: &[u8]) -> bool {
+     for &b in buf {
+@@ -854,6 +898,49 @@ fn all_zero(buf: &[u8]) -> bool {
+     true
+ }
+ 
++fn r620_policy_index(mask: u32) -> Result<usize, u32> {
++    match mask {
++        0x1 => Ok(0),
++        0x4 => Ok(2),
++        _ => Err(status::NOT_SUPPORTED.0),
++    }
++}
++
++fn is_control_setter(cmd: u32) -> bool {
++    matches!(
++        cmd,
++        CMD_FAN_COOLER_SET_CONTROL | CMD_PMGR_PWR_POLICY_SET_CONTROL
++    )
++}
++
++pub fn resized_setter(cmd: u32, len: usize) -> bool {
++    is_control_setter(cmd) && target_580_size(cmd, len).is_some()
++}
++
++/// Preserve an exact header-only setter reply as an empty slice. A short
++/// parameter block remains missing, as for other scratch controls.
++pub fn scratch_control_body(cmd: u32, st: u32, len: usize, reply: &[u8]) -> Option<&[u8]> {
++    let h = crate::gpu::gsp_rpc::RM_CONTROL_HEADER_BYTES;
++    if st != 0 || len == 0 {
++        return None;
++    }
++    let body = reply.get(h..)?;
++    if body.is_empty() && is_control_setter(cmd) {
++        return Some(body);
++    }
++    body.get(..len)
++}
++
++/// Preserve the caller's parameters for a header-only setter reply.
++pub fn route_resized_reply(
++    cmd: u32,
++    reply: Result<(u32, Option<&[u8]>), (i32, bool)>,
++) -> Option<Result<Option<&[u8]>, u32>> {
++    crate::gpu::ga10x_gsp::route_control_reply(reply).map(|result| {
++        result.map(|body| (!body.is_empty() || !is_control_setter(cmd)).then_some(body))
++    })
++}
++
+ /// Encodes a single-RPC R620 request into an R580 request buffer (already zeroed or will
+ /// be zeroed here). Returns `Err(rm_status)` when the request cannot be safely mapped.
+ ///
+@@ -990,12 +1077,43 @@ pub fn encode_single_req(cmd: u32, r620_in: &[u8], v580_out: &mut [u8]) -> Resul
+             // Output-only control.
+             Ok(())
+         }
+-        CMD_FAN_COOLER_GET_CONTROL
++        CMD_FAN_COOLER_GET_CONTROL | CMD_FAN_COOLER_SET_CONTROL
+             if r620_in.len() == SIZE_595_FAN_COOLER_CONTROL
+                 && v580_out.len() == SIZE_580_FAN_COOLER_CONTROL =>
+         {
+-            // The mask of the wanted coolers.
+-            wr32(v580_out, 0x08, rd32(r620_in, 0x0c));
++            let mask = rd32(r620_in, 0x0c);
++            let group_mask = rd32(r620_in, 0x04);
++            let active = mask | group_mask;
++            if cmd == CMD_FAN_COOLER_SET_CONTROL && (active >> FAN_COOLER_COUNT) != 0 {
++                return Err(status::INVALID_ARGUMENT.0);
++            }
++            wr32(v580_out, 0x08, mask);
++            copy(&mut v580_out[0x0c..0x0d], &r620_in[0x10..0x11]);
++            if cmd == CMD_FAN_COOLER_GET_CONTROL {
++                return Ok(());
++            }
++            // R595/R620 `SET_CONTROL` (`0x2080_c531`, 980 B -> 912 B): narrow the 20-byte
++            // BOARDOBJGRP_E32 + `bDefault` header to 16 bytes and each active cooler record
++            // from 60 B (`type=3`, +4 B pad, 52 B body) to 56 B (`type=2`, 52 B body).
++            // Preserve both selections and populate every record named by either.
++            if active != 0 {
++                v580_out[0x00] = 0xff;
++            }
++            wr32(v580_out, 0x04, group_mask);
++            let mut i = 0usize;
++            while i < FAN_COOLER_COUNT {
++                if active & (1 << i) != 0 {
++                    let s = 0x10 + i * FAN_COOLER_CONTROL_ENTRY_580;
++                    let d = 0x14 + i * FAN_COOLER_CONTROL_ENTRY_595;
++                    if rd32(r620_in, d) != FAN_COOLER_TYPE_595 {
++                        zero(v580_out);
++                        return Err(status::NOT_SUPPORTED.0);
++                    }
++                    wr32(v580_out, s, FAN_COOLER_TYPE_580);
++                    copy(&mut v580_out[s + 4..s + 56], &r620_in[d + 8..d + 60]);
++                }
++                i += 1;
++            }
+             Ok(())
+         }
+         CMD_PMGR_PWR_POLICY_GET_CONTROL
+@@ -1026,12 +1144,30 @@ pub fn encode_single_req(cmd: u32, r620_in: &[u8], v580_out: &mut [u8]) -> Resul
+         {
+             // Observed 620 selections: 0x1 (module power limit, policy 0) and 0x4
+             // (GPU power limit, policy 2). Reject other masks instead of returning an
+-            // incomplete successful reply.
+-            let mask = rd32(r620_in, 0x10);
+-            if mask != 1 && mask != 1 << 2 {
+-                return Err(status::NOT_SUPPORTED.0);
+-            }
++            // incomplete successful reply. `policyRelMask` sits at `+0x3114` (`0x14 + 64*0xc4`)
++            // vs `+0xf94` (`0x14 + 32*0x7c`) in R580.
++            r620_policy_index(rd32(r620_in, 0x10))?;
+             copy(&mut v580_out[..0x14], &r620_in[..0x14]);
++            copy(&mut v580_out[0xf94..0xf98], &r620_in[0x3114..0x3118]);
++            Ok(())
++        }
++        CMD_PMGR_PWR_POLICY_SET_CONTROL
++            if r620_in.len() == SIZE_620_PMGR_PWR_POLICY_GET_CONTROL
++                && v580_out.len() == SIZE_580_PMGR_PWR_POLICY_GET_CONTROL =>
++        {
++            // R620 `SET_CONTROL` (`0x2080_e61b`, 13,876 B -> 4,432 B): narrow the selected
++            // policy entry (`0xc4` B -> `0x7c` B from `+0x14`) and `policyRelMask` + 32 rel
++            // records (`+0x3114` -> `+0xf94`) for the observed NVML selections (`0x1`, `0x4`).
++            let idx = r620_policy_index(rd32(r620_in, 0x10))?;
++            copy(&mut v580_out[..0x14], &r620_in[..0x14]);
++            copy(
++                &mut v580_out[0x14 + idx * 0x7c..][..0x7c],
++                &r620_in[0x14 + idx * 0xc4..][..0x7c],
++            );
++            copy(
++                &mut v580_out[0xf94..0xf98 + 32 * 0x0c],
++                &r620_in[0x3114..0x3118 + 32 * 0x0c],
++            );
+             Ok(())
+         }
+         CMD_CLK_DOMAINS_GET_INFO
+@@ -1548,18 +1684,22 @@ pub fn decode_single_reply(cmd: u32, v580_in: &[u8], r620_out: &mut [u8]) -> Res
+             }
+             Ok(())
+         }
+-        CMD_FAN_COOLER_GET_CONTROL
++        CMD_FAN_COOLER_GET_CONTROL | CMD_FAN_COOLER_SET_CONTROL
+             if v580_in.len() == SIZE_580_FAN_COOLER_CONTROL
+                 && r620_out.len() == SIZE_595_FAN_COOLER_CONTROL =>
+         {
+             zero(r620_out);
+             let mask = rd32(v580_in, 0x08);
++            let group_mask = rd32(v580_in, 0x04);
++            // Widen every record named by either mask, the same set `SET_CONTROL` narrows.
++            let active = mask | group_mask;
+             wr32(r620_out, 0, 1);
+-            copy(&mut r620_out[0x04..0x08], &v580_in[0x04..0x08]);
++            wr32(r620_out, 0x04, group_mask);
+             wr32(r620_out, 0x0c, mask);
++            copy(&mut r620_out[0x10..0x11], &v580_in[0x0c..0x0d]);
+             let mut i = 0usize;
+             while i < FAN_COOLER_COUNT {
+-                if mask & (1 << i) != 0 {
++                if active & (1 << i) != 0 {
+                     let s = 0x10 + i * FAN_COOLER_CONTROL_ENTRY_580;
+                     let d = 0x14 + i * FAN_COOLER_CONTROL_ENTRY_595;
+                     // The 595 numbers of the other types are not known.
+@@ -1643,32 +1783,42 @@ pub fn decode_single_reply(cmd: u32, v580_in: &[u8], r620_out: &mut [u8]) -> Res
+             wr32(r620_out, 0x188, rd32(v580_in, 0x110));
+             Ok(())
+         }
++        CMD_PMGR_PWR_POLICY_GET_CONTROL | CMD_PMGR_PWR_POLICY_SET_CONTROL
++            if v580_in.len() == SIZE_580_PMGR_PWR_POLICY_GET_CONTROL
++                && r620_out.len() == SIZE_620_PMGR_PWR_POLICY_GET_CONTROL =>
++        {
++            // R620 (`0x3634` B): 20-byte header (`+0x0c`, `+0x10` `policyMask`), 64 policy
++            // entries of `0xc4` B from `+0x14` (vs 32 of `0x7c` B in R580), followed by
++            // `policyRelMask` at `+0x3114` and 32 12-byte rel entries at `+0x3118`. Widening
++            // the full `0x7c`-byte record of the selected policy (`0x1` -> policy 0 at `+0x14`,
++            // `0x4` -> policy 2 at `+0x19c`, with `limitCurr` at `+0x18` / `+0x1a0`) preserves
++            // `bSuper.type` and control state across NVML's `GET_CONTROL` -> `SET_CONTROL`
++            // (`nvidia-smi -pl`) read-modify-write cycle.
++            let idx = r620_policy_index(rd32(v580_in, 0x10))?;
++            zero(r620_out);
++            copy(&mut r620_out[..0x14], &v580_in[..0x14]);
++            copy(
++                &mut r620_out[0x14 + idx * 0xc4..][..0x7c],
++                &v580_in[0x14 + idx * 0x7c..][..0x7c],
++            );
++            copy(
++                &mut r620_out[0x3114..0x3118 + 32 * 0x0c],
++                &v580_in[0xf94..0xf98 + 32 * 0x0c],
++            );
++            Ok(())
++        }
+         CMD_PMGR_PWR_POLICY_GET_CONTROL
+             if v580_in.len() == SIZE_580_PMGR_PWR_POLICY_GET_CONTROL
+-                && matches!(
+-                    r620_out.len(),
+-                    SIZE_620_PMGR_PWR_POLICY_GET_CONTROL | SIZE_610_PMGR_PWR_POLICY_GET_CONTROL
+-                ) =>
++                && r620_out.len() == SIZE_610_PMGR_PWR_POLICY_GET_CONTROL =>
+         {
+-            // The 580 reply lays policy entries out from +0x14 with a 0x7c stride (`type`
+-            // word at +0x14, Requested Power Limit mW at +0x18; policy 2 is +0x110).
+-            // 610 and 620 NVML read the limit at +0x18 + index*0xc4 (policy 2 = +0x1a0,
+-            // policy 0 = +0x18). Only the stock-observed selections are mapped by policy
+-            // index: 0x1 (module, policy 0) and 0x4 (GPU, policy 2). R620 requests with any
+-            // other mask are already rejected by the encoder; R610 requests forward every
+-            // mask, and unverified masks (multi-bit, empty, or any other single bit) keep
+-            // the original R610 mapping +0x110 -> +0x1a0.
++            // R610 requests forward every mask; observed selections (`0x1` -> `+0x18`,
++            // `0x4` -> `+0x1a0`) and unverified masks keep the original R610 mapping.
+             let mask = rd32(v580_in, 0x10);
+             let (src, dst) = match mask {
+                 0x1 => (0x18, 0x18),
+-                // 0x4 (GPU, policy 2) and every unverified mask (only reachable from an
+-                // R610 request, since the R620 encoder rejects them) keep the original
+-                // policy 2 mapping.
+                 _ => (0x110, 0x1a0),
+             };
+             zero(r620_out);
+-            // Echo the 580 reply header, including the `policyMask` at +0x10 that NVML
+-            // reads back to know which policy limit is populated.
+             copy(&mut r620_out[0x0c..0x14], &v580_in[0x0c..0x14]);
+             wr32(r620_out, dst, rd32(v580_in, src));
+             Ok(())
+@@ -2347,6 +2497,102 @@ mod tests {
+             decode_single_reply(cmd, &last, &mut out),
+             Err(status::NOT_SUPPORTED.0)
+         );
++
++        // `bDefault` (+0x10 in 595/620 -> +0x0c in 580) and `SET_CONTROL` (`0x2080_c531`)
++        // round-trip for `nvmlDeviceSetFanSpeed_v2` (`bLevelSimActive` at entry+0x10,
++        // `levelSim` at entry+0x14) and `nvmlDeviceSetDefaultFanSpeed_v2` (`bDefault = 1`).
++        assert_eq!(target_580_size(CMD_FAN_COOLER_SET_CONTROL, 980), Some(912));
++        assert_eq!(target_580_size(CMD_FAN_COOLER_SET_CONTROL, 912), None);
++        let mut def_req = vec![0u8; SIZE_595_FAN_COOLER_CONTROL];
++        wr32(&mut def_req, 0x0c, 0x3);
++        def_req[0x10] = 1;
++        let mut def_580 = vec![0u8; SIZE_580_FAN_COOLER_CONTROL];
++        encode_single_req(CMD_FAN_COOLER_GET_CONTROL, &def_req, &mut def_580).unwrap();
++        assert_eq!(rd32(&def_580, 0x08), 0x3);
++        assert_eq!(def_580[0x0c], 1);
++
++        let mut def_set = stock.clone();
++        def_set[0x10] = 1;
++        let mut def_out = vec![0u8; SIZE_595_FAN_COOLER_CONTROL];
++        let mut set_580 = vec![0u8; SIZE_580_FAN_COOLER_CONTROL];
++        encode_single_req(CMD_FAN_COOLER_SET_CONTROL, &def_set, &mut set_580).unwrap();
++        assert_eq!(set_580[0x0c], 1);
++        decode_single_reply(CMD_FAN_COOLER_SET_CONTROL, &set_580, &mut def_out).unwrap();
++        assert_eq!(def_out[0x10], 1);
++
++        let mut set_req = stock.clone();
++        set_req[0x14 + 0x10] = 1; // bLevelSimActive = 1
++        wr32(&mut set_req, 0x14 + 0x14, 0xa666); // ~65% FXP16.16
++        encode_single_req(CMD_FAN_COOLER_SET_CONTROL, &set_req, &mut set_580).unwrap();
++        assert_eq!(set_580[0x00], 0xff);
++        assert_eq!(rd32(&set_580, 0x08), 1);
++        assert_eq!(rd32(&set_580, 0x10), FAN_COOLER_TYPE_580);
++        assert_eq!(set_580[0x10 + 0x0c], 1);
++        assert_eq!(rd32(&set_580, 0x10 + 0x10), 0xa666);
++        let mut set_out = vec![0u8; SIZE_595_FAN_COOLER_CONTROL];
++        decode_single_reply(CMD_FAN_COOLER_SET_CONTROL, &set_580, &mut set_out).unwrap();
++        assert_eq!(set_out[0x14 + 0x10], 1);
++        assert_eq!(rd32(&set_out, 0x14 + 0x14), 0xa666);
++
++        // High cooler bits (>= 16) -> INVALID_ARGUMENT; unknown cooler type -> NOT_SUPPORTED.
++        for (group, selected) in [(1, 0), (0, 1)] {
++            wr32(&mut set_req, 0x04, group);
++            wr32(&mut set_req, 0x0c, selected);
++            encode_single_req(CMD_FAN_COOLER_SET_CONTROL, &set_req, &mut set_580).unwrap();
++            assert_eq!(rd32(&set_580, 0x04), group);
++            assert_eq!(rd32(&set_580, 0x08), selected);
++            assert_eq!(rd32(&set_580, 0x10), FAN_COOLER_TYPE_580);
++            assert_eq!(rd32(&set_580, 0x20), 0xa666);
++        }
++        for offset in [0x04, 0x0c] {
++            let mut bad_mask = stock.clone();
++            wr32(&mut bad_mask, offset, 1 << 16);
++            assert_eq!(
++                encode_single_req(CMD_FAN_COOLER_SET_CONTROL, &bad_mask, &mut set_580),
++                Err(status::INVALID_ARGUMENT.0)
++            );
++        }
++        let mut bad_type = stock.clone();
++        wr32(&mut bad_type, 0x14, 1);
++        assert_eq!(
++            encode_single_req(CMD_FAN_COOLER_SET_CONTROL, &bad_type, &mut set_580),
++            Err(status::NOT_SUPPORTED.0)
++        );
++    }
++
++    /// A cooler named by only one of the two masks survives `GET_CONTROL` -> `SET_CONTROL`.
++    #[test]
++    fn r595_fan_control_round_trips_records_named_by_either_mask() {
++        for (group, selected) in [(1, 0), (0, 1), (0b01, 0b10), (0b11, 0b01), (1 << 15, 0)] {
++            let mut v580 = reply(
++                SIZE_580_FAN_COOLER_CONTROL,
++                &[(0x00, 0xff), (0x04, group), (0x08, selected)],
++            );
++            let active = group | selected;
++            for i in (0..FAN_COOLER_COUNT).filter(|i| active & (1 << i) != 0) {
++                let at = 0x10 + i * FAN_COOLER_CONTROL_ENTRY_580;
++                wr32(&mut v580, at, FAN_COOLER_TYPE_580);
++                for word in 1..FAN_COOLER_CONTROL_ENTRY_580 / 4 {
++                    wr32(&mut v580, at + word * 4, (i * 0x100 + word) as u32);
++                }
++            }
++
++            let mut r620 = vec![0u8; SIZE_595_FAN_COOLER_CONTROL];
++            decode_single_reply(CMD_FAN_COOLER_GET_CONTROL, &v580, &mut r620).unwrap();
++            assert_eq!(rd32(&r620, 0x04), group);
++            assert_eq!(rd32(&r620, 0x0c), selected);
++            for i in 0..FAN_COOLER_COUNT {
++                let named = active & (1 << i) != 0;
++                assert_eq!(
++                    rd32(&r620, 0x14 + i * FAN_COOLER_CONTROL_ENTRY_595),
++                    if named { FAN_COOLER_TYPE_595 } else { 0 }
++                );
++            }
++
++            let mut back = vec![0u8; SIZE_580_FAN_COOLER_CONTROL];
++            encode_single_req(CMD_FAN_COOLER_SET_CONTROL, &r620, &mut back).unwrap();
++            assert_eq!(back, v580);
++        }
+     }
+ 
+     include!("r595_reply_vectors.rs");
+@@ -4183,6 +4429,72 @@ mod tests {
+             encode_single_req(CMD_PMGR_PWR_POLICY_GET_CONTROL, &req610, &mut v580).unwrap();
+             assert_eq!(rd32(&v580, 0x10), mask);
+         }
++
++        // `0x2080_e61b` (`CMD_PMGR_PWR_POLICY_SET_CONTROL`, 13,876 B -> 4,432 B): full
++        // `GET_CONTROL` -> modify `limitCurr` -> `SET_CONTROL` (`nvidia-smi -pl`) round-trip
++        // preserves the selected policy's `bSuper.type`, updated mW limit, and `policyRelMask`.
++        assert_eq!(
++            target_580_size(CMD_PMGR_PWR_POLICY_SET_CONTROL, 13_876),
++            Some(4_432)
++        );
++        assert_eq!(
++            target_580_size(CMD_PMGR_PWR_POLICY_SET_CONTROL, 4_432),
++            None
++        );
++        for (mask, idx, old_mw, new_mw) in [
++            (0x1u32, 0usize, 100_000u32, 95_000u32),
++            (0x4, 2, 360_000, 280_000),
++        ] {
++            let mut v580_get = vec![0u8; SIZE_580_PMGR_PWR_POLICY_GET_CONTROL];
++            wr32(&mut v580_get, 0x0c, 0xff);
++            wr32(&mut v580_get, 0x10, mask);
++            wr32(&mut v580_get, 0x14 + idx * 0x7c, 0x04); // policy BOARDOBJ `bSuper.type`
++            wr32(&mut v580_get, 0x14 + idx * 0x7c + 0x04, old_mw);
++            wr32(&mut v580_get, 0x14 + idx * 0x7c + 0x78, 0x55aa_1122); // tail word of 0x7c entry
++            wr32(&mut v580_get, 0xf94, 0x3); // policyRelMask
++            wr32(&mut v580_get, 0xf98, 0xdead_beef);
++            let mut r620_buf = vec![0u8; SIZE_620_PMGR_PWR_POLICY_GET_CONTROL];
++            decode_single_reply(CMD_PMGR_PWR_POLICY_GET_CONTROL, &v580_get, &mut r620_buf).unwrap();
++            assert_eq!(rd32(&r620_buf, 0x14 + idx * 0xc4), 0x04);
++            assert_eq!(rd32(&r620_buf, 0x14 + idx * 0xc4 + 0x04), old_mw);
++            assert_eq!(rd32(&r620_buf, 0x3114), 0x3);
++
++            // NVML updates `limitCurr` in-place and submits `SET_CONTROL` (`0x2080_e61b`).
++            wr32(&mut r620_buf, 0x14 + idx * 0xc4 + 0x04, new_mw);
++            let mut v580_set = vec![0u8; SIZE_580_PMGR_PWR_POLICY_GET_CONTROL];
++            encode_single_req(CMD_PMGR_PWR_POLICY_SET_CONTROL, &r620_buf, &mut v580_set).unwrap();
++            assert_eq!(rd32(&v580_set, 0x10), mask);
++            assert_eq!(rd32(&v580_set, 0x14 + idx * 0x7c), 0x04);
++            assert_eq!(rd32(&v580_set, 0x14 + idx * 0x7c + 0x04), new_mw);
++            assert_eq!(rd32(&v580_set, 0x14 + idx * 0x7c + 0x78), 0x55aa_1122);
++            assert_eq!(rd32(&v580_set, 0xf94), 0x3);
++            assert_eq!(rd32(&v580_set, 0xf98), 0xdead_beef);
++
++            let mut r620_reply = vec![0xffu8; SIZE_620_PMGR_PWR_POLICY_GET_CONTROL];
++            decode_single_reply(CMD_PMGR_PWR_POLICY_SET_CONTROL, &v580_set, &mut r620_reply)
++                .unwrap();
++            assert_eq!(rd32(&r620_reply, 0x14 + idx * 0xc4 + 0x04), new_mw);
++        }
++        for mask in [0u32, 2, 5, 8, 0x10] {
++            let mut bad_set = vec![0u8; SIZE_620_PMGR_PWR_POLICY_GET_CONTROL];
++            let mut reply = vec![0u8; SIZE_580_PMGR_PWR_POLICY_GET_CONTROL];
++            wr32(&mut reply, 0x10, mask);
++            for cmd in [
++                CMD_PMGR_PWR_POLICY_GET_CONTROL,
++                CMD_PMGR_PWR_POLICY_SET_CONTROL,
++            ] {
++                assert_eq!(
++                    decode_single_reply(cmd, &reply, &mut bad_set),
++                    Err(status::NOT_SUPPORTED.0)
++                );
++            }
++            wr32(&mut bad_set, 0x10, mask);
++            let mut v580_set = vec![0u8; SIZE_580_PMGR_PWR_POLICY_GET_CONTROL];
++            assert_eq!(
++                encode_single_req(CMD_PMGR_PWR_POLICY_SET_CONTROL, &bad_set, &mut v580_set),
++                Err(status::NOT_SUPPORTED.0)
++            );
++        }
+     }
+ 
+     /// 620.85.02's first `BIF_GET_DATA` check: a `paramSize` above 32 is INVALID_ARGUMENT whatever the feature, the
+diff --git a/src/nvidia/src/rmapi/server.rs b/src/nvidia/src/rmapi/server.rs
+index 40a920c1..c2be9061 100644
+--- a/src/nvidia/src/rmapi/server.rs
++++ b/src/nvidia/src/rmapi/server.rs
+@@ -529,8 +529,9 @@ pub const fn r620_resized_control(cmd: u32) -> Option<u32> {
+         0x2080_a612 => Some(54_352),
+         0x2080_a618 => Some(20_512),
+         0x2080_a61a => Some(13_876),
++        0x2080_e61b => Some(13_876),
+         0x2081_0108 => Some(1_376),
+-        _ => None,
++        _ => shared_fan_control_size(cmd),
+     }
+ }
+ 
+@@ -565,11 +566,23 @@ pub const fn r595_resized_control(cmd: u32) -> Option<u32> {
+         0x2080_019f => Some(400),
+         0x2080_3002 => Some(13_864),
+         0x2080_852e => Some(596),
+-        0x2080_8530 => Some(980),
+         0x2080_a618 => Some(8_632),
+         0x2080_a61a => Some(6_356),
+         0x2080_90b0 => Some(1_056),
+         0x2080_a0a8 => Some(23_180),
++        _ => shared_fan_control_size(cmd),
++    }
++}
++
++const fn shared_fan_control_size(cmd: u32) -> Option<u32> {
++    use super::r620_translate::{
++        CMD_FAN_COOLER_GET_CONTROL, CMD_FAN_COOLER_SET_CONTROL, SIZE_595_FAN_COOLER_CONTROL,
++    };
++
++    match cmd {
++        CMD_FAN_COOLER_GET_CONTROL | CMD_FAN_COOLER_SET_CONTROL => {
++            Some(SIZE_595_FAN_COOLER_CONTROL as u32)
++        }
+         _ => None,
+     }
+ }
+@@ -3452,7 +3465,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
+     /// property the last of them reads, [`SystemView::test_only_code`]). `Err(status)` to answer with.
+     /// [`Self::control_with_version`] runs it after the parameter checks that come first; [`Self::control_refusal`]
+     /// alone, before any copy.
+-    fn control_admission(
++    pub(super) fn control_admission(
+         &self,
+         caller: &Caller,
+         request: &Control,
+@@ -3527,17 +3540,29 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
+         let gsp_only_size = r610_resized_control(request.cmd) == Some(request.params_size)
+             || (matches!(
+                 request.cmd,
+-                0x2080_852e | 0x2080_8530 | 0x2080_a618 | 0x2080_a61a | ctrl_ext4::CMD_CLK_90B0 | 0x2080_a0a8
++                0x2080_852e
++                    | 0x2080_8530
++                    | 0x2080_c531
++                    | 0x2080_a618
++                    | 0x2080_a61a
++                    | ctrl_ext4::CMD_CLK_90B0
++                    | 0x2080_a0a8
+             ) && r595_resized_control(request.cmd) == Some(request.params_size))
+-            // The 620 THERMAL_DEVICE_GET_INFO, THERMAL_CHANNEL_GET_INFO/GET_STATUS,
+-            // PMGR_PWR_POLICY_GET_CONTROL, 0x2080_a0f1 and NVLINK_GET_NVLINK_CAPS layouts are
+-            // translated only on the GSP route, like the R610 ones.
+-            // only on the GSP route, like the R610 ones.
++            // The R595 check above covers the shared R620 fan control layouts.
++            // The 620 THERMAL_DEVICE_GET_INFO,
++            // THERMAL_CHANNEL_GET_INFO/GET_STATUS, PMGR_PWR_POLICY_GET/SET_CONTROL,
++            // 0x2080_a0f1 and NVLINK_GET_NVLINK_CAPS layouts are translated only on the GSP
++            // route, like the R610 ones.
+             || (matches!(
+                 request.cmd,
+-                0x2080_8536 | 0x2080_a0f1 | 0x2080_853a | 0x2080_853b | 0x2080_a61a | 0x2080_3001
+-            )
+-                && r620_resized_control(request.cmd) == Some(request.params_size));
++                0x2080_8536
++                    | 0x2080_a0f1
++                    | 0x2080_853a
++                    | 0x2080_853b
++                    | 0x2080_a61a
++                    | 0x2080_e61b
++                    | 0x2080_3001
++            ) && r620_resized_control(request.cmd) == Some(request.params_size));
+         if active == abi::Abi::R580
+             && gsp_only_size
+             && !control_info(request.cmd).is_some_and(|m| m.param_size == request.params_size)
+diff --git a/tests/kernel-module-gate/test_uvm_node_lock_order.py b/tests/kernel-module-gate/test_uvm_node_lock_order.py
+index a6fa1f68..bd7b39b5 100644
+--- a/tests/kernel-module-gate/test_uvm_node_lock_order.py
++++ b/tests/kernel-module-gate/test_uvm_node_lock_order.py
+@@ -2035,6 +2035,7 @@ typedef struct { unsigned long pgprot; } pgprot_t;
+ #define NV_RS_UVM_VMA_SEMAPHORE 0u
+ #define NV_RS_UVM_VMA_EAGER     2u
+ #define pr_info(...) do { } while (0)
++#define pr_debug(...) do { } while (0)
+ 
+ struct page { int dummy; };
+ struct address_space_operations { int dummy; };
+diff --git a/tests/kernel-unit/ffi.c b/tests/kernel-unit/ffi.c
+index 5b39c323..8322ca19 100644
+--- a/tests/kernel-unit/ffi.c
++++ b/tests/kernel-unit/ffi.c
+@@ -23,6 +23,7 @@ int nv_rs_pci_upstream_set_target_gen(void *pci, u32 gen)
+         return -EINVAL;
+     return 0;
+ }
++int nv_rs_pci_retrain_upstream_gen(void *pci, u32 gen) { (void)pci; (void)gen; return 0; }
+ bool nv_rs_pci_bdf(void *pci, uint16_t *domain, uint8_t *bus, uint8_t *dev, uint8_t *func)
+ {
+     (void)pci; *domain = 0; *bus = 0; *dev = 0; *func = 0; return true;
